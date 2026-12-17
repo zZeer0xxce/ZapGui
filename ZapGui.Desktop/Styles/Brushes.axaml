@@ -1,0 +1,58 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="BackgroundBrush"
+                     Color="{DynamicResource BackgroundColor}" />
+
+    <SolidColorBrush x:Key="SidebarBrush"
+                     Color="{DynamicResource SidebarColor}" />
+
+    <SolidColorBrush x:Key="SurfaceBrush"
+                     Color="{DynamicResource SurfaceColor}" />
+
+    <SolidColorBrush x:Key="SurfaceHoverBrush"
+                     Color="{DynamicResource SurfaceHoverColor}" />
+
+    <SolidColorBrush x:Key="SurfacePressedBrush"
+                     Color="{DynamicResource SurfacePressedColor}" />
+
+    <SolidColorBrush x:Key="BorderBrush"
+                     Color="{DynamicResource BorderColor}" />
+
+    <SolidColorBrush x:Key="BorderHoverBrush"
+                     Color="{DynamicResource BorderHoverColor}" />
+
+    <SolidColorBrush x:Key="AccentBrush"
+                     Color="{DynamicResource AccentColor}" />
+
+    <SolidColorBrush x:Key="AccentLightBrush"
+                     Color="{DynamicResource AccentLightColor}" />
+
+    <SolidColorBrush x:Key="AccentDarkBrush"
+                     Color="{DynamicResource AccentDarkColor}" />
+
+    <SolidColorBrush x:Key="AccentMutedBrush"
+                     Color="{DynamicResource AccentMutedColor}" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush"
+                     Color="{DynamicResource TextPrimaryColor}" />
+
+    <SolidColorBrush x:Key="TextSecondaryBrush"
+                     Color="{DynamicResource TextSecondaryColor}" />
+
+    <SolidColorBrush x:Key="TextDisabledBrush"
+                     Color="{DynamicResource TextDisabledColor}" />
+
+    <SolidColorBrush x:Key="SuccessBrush"
+                     Color="{DynamicResource SuccessColor}" />
+
+    <SolidColorBrush x:Key="WarningBrush"
+                     Color="{DynamicResource WarningColor}" />
+
+    <SolidColorBrush x:Key="ErrorBrush"
+                     Color="{DynamicResource ErrorColor}" />
+
+    <SolidColorBrush x:Key="InfoBrush"
+                     Color="{DynamicResource InfoColor}" />
+
+</ResourceDictionary>

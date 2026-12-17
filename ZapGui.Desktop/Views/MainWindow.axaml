@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ZapGui.Desktop.ViewModels"
+        xmlns:controls="using:ZapGui.Desktop.Controls"
         x:Class="ZapGui.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
@@ -9,20 +10,182 @@
         MinWidth="900"
         MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        Background="#0C0C10"
-        Icon="/Assets/avalonia-logo.ico">
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="44"
+        CanResize="True"
+        Background="{DynamicResource BackgroundBrush}"
+        Icon="/Assets/Icons/ZapGui.ico">
 
     <Design.DataContext>
         <vm:MainWindowViewModel />
     </Design.DataContext>
 
-    <Grid>
-        <TextBlock Text="{Binding Title}"
-                   FontSize="32"
-                   FontWeight="SemiBold"
-                   Foreground="#C084FC"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
+    <Grid RowDefinitions="44,*">
+
+        <controls:WindowTitleBar Grid.Row="0" />
+    <StackPanel Grid.Row="1"
+                Width="500"
+                Spacing="16"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+        <StackPanel Orientation="Horizontal"
+                    Spacing="12">
+
+            <LucideIcon Kind="Zap"
+                        Size="30"
+                        StrokeWidth="1.8"
+                        Foreground="{DynamicResource AccentLightBrush}" />
+
+            <TextBlock Classes="title"
+                       Text="ZapGui" />
+
+        </StackPanel>
+
+        <TextBlock Classes="secondary"
+                   Text="Дизайн-система Void" />
+
+        <Border Classes="card-large">
+            <StackPanel Spacing="16">
+
+                <TextBlock Classes="heading"
+                           Text="Управление" />
+
+                <TextBlock Classes="secondary"
+                           Text="Выберите необходимое действие" />
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="12">
+
+                    <Border Classes="glow-hover"
+                            CornerRadius="{StaticResource RadiusMedium}">
+
+                        <Button Classes="primary">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="8">
+
+                                <LucideIcon Kind="Power"
+                                            Size="18"
+                                            StrokeWidth="1.8" />
+
+                                <TextBlock Text="Запустить"
+                                           VerticalAlignment="Center" />
+
+                            </StackPanel>
+                        </Button>
+
+                    </Border>
+
+                    <Button Classes="secondary">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8">
+
+                            <LucideIcon Kind="Settings"
+                                        Size="18"
+                                        StrokeWidth="1.8" />
+
+                            <TextBlock Text="Настройки"
+                                       VerticalAlignment="Center" />
+
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="ghost"
+                            Content="Отмена" />
+
+                </StackPanel>
+
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,*"
+              ColumnSpacing="16">
+
+            <Border Classes="card glow-hover">
+                <StackPanel Spacing="10">
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+
+                        <LucideIcon Kind="Clock"
+                                    Size="18"
+                                    StrokeWidth="1.7"
+                                    Foreground="{DynamicResource AccentLightBrush}" />
+
+                        <TextBlock Classes="secondary"
+                                   Text="Время сегодня" />
+
+                    </StackPanel>
+
+                    <TextBlock Classes="heading"
+                               Text="4 ч 32 мин" />
+
+                    <TextBlock Classes="caption"
+                               Text="За текущий день" />
+
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Classes="card glow-hover">
+
+                <StackPanel Spacing="10">
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+
+                        <LucideIcon Kind="ChartNoAxesColumn"
+                                    Size="18"
+                                    StrokeWidth="1.7"
+                                    Foreground="{DynamicResource AccentLightBrush}" />
+
+                        <TextBlock Classes="secondary"
+                                   Text="Всего времени" />
+
+                    </StackPanel>
+
+                    <TextBlock Classes="heading"
+                               Text="342 ч 18 мин" />
+
+                    <TextBlock Classes="caption"
+                               Text="126 сессий" />
+
+                </StackPanel>
+            </Border>
+
+        </Grid>
+
+        <Border Classes="card-accent glow-small">
+
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="16">
+
+                <LucideIcon Kind="Trophy"
+                            Size="32"
+                            StrokeWidth="1.6"
+                            Foreground="{DynamicResource AccentLightBrush}"
+                            VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="1"
+                            Spacing="6">
+
+                    <TextBlock Classes="accent"
+                               Text="Достижение получено" />
+
+                    <TextBlock Classes="subtitle"
+                               Text="Первый импульс" />
+
+                    <TextBlock Classes="secondary"
+                               Text="Впервые запустить Zapret" />
+
+                </StackPanel>
+
+            </Grid>
+
+        </Border>
+
+    </StackPanel>
     </Grid>
 
 </Window>

@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ZapGui.Desktop.Controls.WindowTitleBar"
+             Height="44">
+
+    <Grid ColumnDefinitions="*,Auto"
+          Background="{DynamicResource BackgroundBrush}">
+
+        <Border Background="Transparent"
+                WindowDecorationProperties.ElementRole="TitleBar">
+
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="16,0,0,0"
+                        Spacing="9"
+                        IsHitTestVisible="False">
+
+                <LucideIcon Kind="Zap"
+                            Size="20"
+                            StrokeWidth="1.8"
+                            Foreground="{DynamicResource AccentLightBrush}" />
+
+                <TextBlock Text="ZapGui"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+
+            </StackPanel>
+
+        </Border>
+
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Margin="0,0,4,0"
+                    Spacing="2">
+
+            <Button Classes="window-control"
+                    Click="Minimize_Click"
+                    ToolTip.Tip="Свернуть">
+
+                <LucideIcon Kind="Minus"
+                            Size="16"
+                            StrokeWidth="1.6" />
+
+            </Button>
+
+            <Button x:Name="MaximizeButton"
+                    Classes="window-control"
+                    Click="Maximize_Click"
+                    ToolTip.Tip="Развернуть">
+
+                <Grid>
+                    <LucideIcon x:Name="MaximizeIcon"
+                                Kind="Square"
+                                Size="14"
+                                StrokeWidth="1.6" />
+
+                    <LucideIcon x:Name="RestoreIcon"
+                                Kind="Copy"
+                                Size="15"
+                                StrokeWidth="1.6"
+                                IsVisible="False" />
+                </Grid>
+
+            </Button>
+
+            <Button Classes="window-control window-close"
+                    Click="Close_Click"
+                    ToolTip.Tip="Закрыть">
+
+                <LucideIcon Kind="X"
+                            Size="18"
+                            StrokeWidth="1.6" />
+
+            </Button>
+
+        </StackPanel>
+
+    </Grid>
+</UserControl>

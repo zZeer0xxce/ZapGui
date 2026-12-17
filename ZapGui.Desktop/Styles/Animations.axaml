@@ -1,0 +1,23 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="Button.primary /template/ ContentPresenter,
+                     Button.secondary /template/ ContentPresenter,
+                     Button.ghost /template/ ContentPresenter">
+
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background"
+                                 Duration="0:0:0.18" />
+
+                <BrushTransition Property="BorderBrush"
+                                 Duration="0:0:0.18" />
+
+                <BrushTransition Property="Foreground"
+                                 Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+
+    </Style>
+
+</Styles>
