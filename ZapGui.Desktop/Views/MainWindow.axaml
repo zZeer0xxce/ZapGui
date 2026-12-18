@@ -5,10 +5,8 @@
         x:Class="ZapGui.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1100"
-        Height="720"
-        MinWidth="900"
-        MinHeight="600"
+        Width="1100" Height="720"
+        MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         WindowDecorations="BorderOnly"
         ExtendClientAreaToDecorationsHint="True"
@@ -22,170 +20,43 @@
     </Design.DataContext>
 
     <Grid RowDefinitions="44,*">
+        <controls:WindowTitleBar />
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,6,14,14">
+            <controls:Sidebar />
+            <Grid Grid.Column="1" RowDefinitions="*,Auto" Margin="30,16,16,14">
+                <TransitioningContentControl Content="{Binding Current}"
+                                             HorizontalContentAlignment="Stretch"
+                                             VerticalContentAlignment="Stretch">
 
-        <controls:WindowTitleBar Grid.Row="0" />
-    <StackPanel Grid.Row="1"
-                Width="500"
-                Spacing="16"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center">
+                    <TransitioningContentControl.PageTransition>
+                        <CrossFade Duration="0:0:0.18" />
+                    </TransitioningContentControl.PageTransition>
 
-        <StackPanel Orientation="Horizontal"
-                    Spacing="12">
-
-            <LucideIcon Kind="Zap"
-                        Size="30"
-                        StrokeWidth="1.8"
-                        Foreground="{DynamicResource AccentLightBrush}" />
-
-            <TextBlock Classes="title"
-                       Text="ZapGui" />
-
-        </StackPanel>
-
-        <TextBlock Classes="secondary"
-                   Text="Дизайн-система Void" />
-
-        <Border Classes="card-large">
-            <StackPanel Spacing="16">
-
-                <TextBlock Classes="heading"
-                           Text="Управление" />
-
-                <TextBlock Classes="secondary"
-                           Text="Выберите необходимое действие" />
-
-                <StackPanel Orientation="Horizontal"
-                            Spacing="12">
-
-                    <Border Classes="glow-hover"
-                            CornerRadius="{StaticResource RadiusMedium}">
-
-                        <Button Classes="primary">
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8">
-
-                                <LucideIcon Kind="Power"
-                                            Size="18"
-                                            StrokeWidth="1.8" />
-
-                                <TextBlock Text="Запустить"
-                                           VerticalAlignment="Center" />
-
-                            </StackPanel>
-                        </Button>
-
-                    </Border>
-
-                    <Button Classes="secondary">
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="8">
-
-                            <LucideIcon Kind="Settings"
-                                        Size="18"
-                                        StrokeWidth="1.8" />
-
-                            <TextBlock Text="Настройки"
-                                       VerticalAlignment="Center" />
-
-                        </StackPanel>
-                    </Button>
-
-                    <Button Classes="ghost"
-                            Content="Отмена" />
-
-                </StackPanel>
-
-            </StackPanel>
-        </Border>
-
-        <Grid ColumnDefinitions="*,*"
-              ColumnSpacing="16">
-
-            <Border Classes="card glow-hover">
-                <StackPanel Spacing="10">
-
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="8">
-
-                        <LucideIcon Kind="Clock"
-                                    Size="18"
-                                    StrokeWidth="1.7"
-                                    Foreground="{DynamicResource AccentLightBrush}" />
-
-                        <TextBlock Classes="secondary"
-                                   Text="Время сегодня" />
-
-                    </StackPanel>
-
-                    <TextBlock Classes="heading"
-                               Text="4 ч 32 мин" />
-
-                    <TextBlock Classes="caption"
-                               Text="За текущий день" />
-
-                </StackPanel>
-            </Border>
-
-            <Border Grid.Column="1"
-                    Classes="card glow-hover">
-
-                <StackPanel Spacing="10">
-
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="8">
-
-                        <LucideIcon Kind="ChartNoAxesColumn"
-                                    Size="18"
-                                    StrokeWidth="1.7"
-                                    Foreground="{DynamicResource AccentLightBrush}" />
-
-                        <TextBlock Classes="secondary"
-                                   Text="Всего времени" />
-
-                    </StackPanel>
-
-                    <TextBlock Classes="heading"
-                               Text="342 ч 18 мин" />
-
-                    <TextBlock Classes="caption"
-                               Text="126 сессий" />
-
-                </StackPanel>
-            </Border>
-
-        </Grid>
-
-        <Border Classes="card-accent glow-small">
-
-            <Grid ColumnDefinitions="Auto,*"
-                  ColumnSpacing="16">
-
-                <LucideIcon Kind="Trophy"
-                            Size="32"
-                            StrokeWidth="1.6"
-                            Foreground="{DynamicResource AccentLightBrush}"
-                            VerticalAlignment="Center" />
-
-                <StackPanel Grid.Column="1"
-                            Spacing="6">
-
-                    <TextBlock Classes="accent"
-                               Text="Достижение получено" />
-
-                    <TextBlock Classes="subtitle"
-                               Text="Первый импульс" />
-
-                    <TextBlock Classes="secondary"
-                               Text="Впервые запустить Zapret" />
-
-                </StackPanel>
-
+                    <TransitioningContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:SectionViewModel">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Classes="title" Text="{Binding Title}" />
+                                <Border Grid.Row="1" Classes="card-large"
+                                        MaxWidth="420" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" Margin="0,0,0,32">
+                                    <StackPanel Spacing="12">
+                                        <LucideIcon Kind="Zap" Size="30" StrokeWidth="1.7"
+                                                    HorizontalAlignment="Center"
+                                                    Foreground="{DynamicResource AccentLightBrush}" />
+                                        <TextBlock Classes="subtitle" Text="Раздел в разработке"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Classes="secondary" Text="{Binding Description}"
+                                                   TextWrapping="Wrap" TextAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </TransitioningContentControl.ContentTemplate>
+                </TransitioningContentControl>
+                <TextBlock Grid.Row="1" IsVisible="{Binding SaveFailed}"
+                           Text="Не удалось сохранить ширину панели для следующего запуска."
+                           Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             </Grid>
-
-        </Border>
-
-    </StackPanel>
+        </Grid>
     </Grid>
-
 </Window>

@@ -1,0 +1,239 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZapGui.Desktop.ViewModels"
+             x:Class="ZapGui.Desktop.Controls.Sidebar"
+             x:DataType="vm:MainWindowViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.rail">
+            <Setter Property="Width" Value="{DynamicResource SidebarExpandedWidth}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Width" Duration="0:0:0.22" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.rail.compact">
+            <Setter Property="Width" Value="{DynamicResource SidebarCollapsedWidth}" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
+        </Style>
+        <Style Selector="Border.compact TextBlock.label">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Button.nav">
+            <Setter Property="Height" Value="{DynamicResource NavigationItemHeight}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Background="Transparent">
+                        <Border Name="HoverLayer" CornerRadius="22"
+                                Background="{DynamicResource SurfaceHoverBrush}"
+                                IsHitTestVisible="False">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                        <Border Name="ActiveLayer"
+                                CornerRadius="22"
+                                BorderThickness="1"
+                                IsHitTestVisible="False">
+
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0%,50%"
+                                                     EndPoint="100%,50%">
+                                    <GradientStop Color="#45A855F7" Offset="0" />
+                                    <GradientStop Color="#28A855F7" Offset="0.25" />
+                                    <GradientStop Color="#12A855F7" Offset="0.60" />
+                                    <GradientStop Color="#05A855F7" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0%,50%"
+                                                     EndPoint="100%,50%">
+                                    <GradientStop Color="#80C084FC" Offset="0" />
+                                    <GradientStop Color="#35C084FC" Offset="0.45" />
+                                    <GradientStop Color="#18C084FC" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+
+                            <Border.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity"
+                                                      Duration="0:0:0.20" />
+                                </Transitions>
+                            </Border.Transitions>
+
+                        </Border>
+                        <Border Name="FocusRing" CornerRadius="22" BorderThickness="1"
+                                BorderBrush="{DynamicResource AccentLightBrush}"
+                                IsHitTestVisible="False" />
+                        <ContentPresenter Name="NavContent" Margin="1"
+                                          Background="Transparent" BorderThickness="0"
+                                          BorderBrush="Transparent" CornerRadius="21"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Content="{TemplateBinding Content}"
+                                          HorizontalContentAlignment="Stretch"
+                                          VerticalContentAlignment="Center" />
+                        <Border Name="Marker"
+                                Width="3"
+                                Height="24"
+                                Margin="-12,0,0,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource AccentLightBrush}"
+                                CornerRadius="3"
+                                BoxShadow="0 0 8 2 #BBA855F7, 0 0 20 4 #60A855F7"
+                                IsHitTestVisible="False">
+
+                            <Border.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity"
+                                                      Duration="0:0:0.20" />
+                                </Transitions>
+                            </Border.Transitions>
+
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Border.compact Button.nav">
+            <Setter Property="ToolTip.Tip" Value="{Binding $self.Tag}" />
+        </Style>
+        <Style Selector="Button.nav:pointerover, Button.nav.active, Button.nav:focus-visible">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.nav /template/ Border#HoverLayer,
+                         Button.nav /template/ Border#ActiveLayer,
+                         Button.nav /template/ Border#Marker,
+                         Button.nav /template/ Border#FocusRing">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ Border#HoverLayer">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.nav.active /template/ Border#HoverLayer">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Button.nav.active /template/ Border#ActiveLayer,
+                         Button.nav.active /template/ Border#Marker">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.nav:focus-visible /template/ Border#FocusRing">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.nav:pressed /template/ ContentPresenter#NavContent">
+            <Setter Property="Opacity" Value="0.72" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="rail" Classes.compact="{Binding IsCollapsed}"
+            Background="{DynamicResource SidebarBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusExtraLarge}" Padding="12">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+            <Button Classes="nav" Command="{Binding ToggleSidebar}"
+                    Tag="Развернуть панель" AutomationProperties.Name="Переключить ширину панели">
+                <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                    <LucideIcon Kind="PanelLeft" Size="19" StrokeWidth="1.7"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="label" Text="Свернуть" />
+                </Grid>
+            </Button>
+            <Border Grid.Row="1" Height="1" Margin="6,6,6,12" Background="{DynamicResource BorderBrush}" />
+            <StackPanel Grid.Row="2" Spacing="6">
+                <Button Classes="nav" Classes.active="{Binding Home.IsActive}"
+                        Command="{Binding Home.Open}" Tag="{Binding Home.Title}"
+                        AutomationProperties.Name="{Binding Home.Title}">
+                    <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                        <LucideIcon Kind="House" Size="19" StrokeWidth="1.7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Home.Title}" />
+                    </Grid>
+                </Button>
+                <Button Classes="nav" Classes.active="{Binding Configurations.IsActive}"
+                        Command="{Binding Configurations.Open}" Tag="{Binding Configurations.Title}"
+                        AutomationProperties.Name="{Binding Configurations.Title}">
+                    <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                        <LucideIcon Kind="Layers" Size="19" StrokeWidth="1.7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Configurations.Title}" />
+                    </Grid>
+                </Button>
+                <Button Classes="nav" Classes.active="{Binding Testing.IsActive}"
+                        Command="{Binding Testing.Open}" Tag="{Binding Testing.Title}"
+                        AutomationProperties.Name="{Binding Testing.Title}">
+                    <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                        <LucideIcon Kind="FlaskConical" Size="19" StrokeWidth="1.7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Testing.Title}" />
+                    </Grid>
+                </Button>
+                <Button Classes="nav" Classes.active="{Binding Statistics.IsActive}"
+                        Command="{Binding Statistics.Open}" Tag="{Binding Statistics.Title}"
+                        AutomationProperties.Name="{Binding Statistics.Title}">
+                    <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                        <LucideIcon Kind="ChartNoAxesColumn" Size="19" StrokeWidth="1.7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Statistics.Title}" />
+                    </Grid>
+                </Button>
+                <Button Classes="nav" Classes.active="{Binding Achievements.IsActive}"
+                        Command="{Binding Achievements.Open}" Tag="{Binding Achievements.Title}"
+                        AutomationProperties.Name="{Binding Achievements.Title}">
+                    <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                        <LucideIcon Kind="Trophy" Size="19" StrokeWidth="1.7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Achievements.Title}" />
+                    </Grid>
+                </Button>
+                <Button Classes="nav" Classes.active="{Binding Logs.IsActive}"
+                        Command="{Binding Logs.Open}" Tag="{Binding Logs.Title}"
+                        AutomationProperties.Name="{Binding Logs.Title}">
+                    <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                        <LucideIcon Kind="Terminal" Size="19" StrokeWidth="1.7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Logs.Title}" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+            <Grid Grid.Row="3">
+                <Button Classes="nav" Classes.active="{Binding Settings.IsActive}"
+                        Command="{Binding Settings.Open}" Tag="{Binding Settings.Title}"
+                        AutomationProperties.Name="{Binding Settings.Title}">
+                    <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                        <LucideIcon Kind="Settings" Size="19" StrokeWidth="1.7"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{Binding Settings.Title}" />
+                    </Grid>
+                </Button>
+            </Grid>
+            <Border Grid.Row="4" Height="1" Margin="6,10" Background="{DynamicResource BorderBrush}" />
+            <Button Grid.Row="5" Classes="nav" Command="{Binding Achievements.Open}"
+                    Tag="Профиль и достижения" AutomationProperties.Name="Профиль и достижения">
+                <Grid ColumnDefinitions="44,*" ClipToBounds="True">
+                    <Border Width="32" Height="32" CornerRadius="16"
+                            Background="{DynamicResource AccentMutedBrush}">
+                        <TextBlock Text="V" Foreground="{DynamicResource AccentLightBrush}"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Classes="label" Text="Void" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Classes="label" Text="Уровень 1" FontSize="12" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>
