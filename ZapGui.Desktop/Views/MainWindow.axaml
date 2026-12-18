@@ -5,6 +5,7 @@
         xmlns:controls="using:ZapGui.Desktop.Controls"
         x:Class="ZapGui.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
+        Opened="OnTrayWindowOpened"
         Title="{Binding Title}"
         Width="1100" Height="720"
         MinWidth="900" MinHeight="600"
@@ -38,6 +39,12 @@
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type vm:InstallationViewModel}" x:DataType="vm:InstallationViewModel">
                             <views:InstallationView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:ConfigurationsViewModel}" x:DataType="vm:ConfigurationsViewModel">
+                            <views:ConfigurationsView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:LogsViewModel}" x:DataType="vm:LogsViewModel">
+                            <views:LogsView />
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type vm:SectionViewModel}" x:DataType="vm:SectionViewModel">
                             <Grid RowDefinitions="Auto,*">

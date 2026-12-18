@@ -1,0 +1,157 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZapGui.Desktop.ViewModels"
+             x:Class="ZapGui.Desktop.Views.LogsView"
+             x:DataType="vm:LogsViewModel">
+    <UserControl.Styles>
+        <Style Selector="Grid.search > Border.glow">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Grid.search:pointerover > Border.glow">
+            <Setter Property="Opacity" Value="0.48" />
+        </Style>
+        <Style Selector="Grid.search:focus-within > Border.glow">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="TextBox.query /template/ Border, TextBox.query:pointerover /template/ Border, TextBox.query:focus /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.flat">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      Padding="6,4" CornerRadius="9"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="Center"
+                                      Background="{TemplateBinding Background}" />
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.flat:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Button.flat.active">
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentLightBrush}" />
+        </Style>
+        <Style Selector="Button.flat">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+            <TextBlock Classes="title" Text="Логи" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Count}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Button Grid.Column="2" Content="Экспорт TXT" Classes="secondary" Click="ExportText" IsEnabled="{Binding NotEmpty}" />
+            <Button Grid.Column="3" Content="Очистить" Classes="secondary" Margin="8,0,0,0" Command="{Binding Ask}" />
+        </Grid>
+        <Grid Grid.Row="1" Margin="0,16,0,10">
+            <Grid Classes="search" Height="42">
+                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                        CornerRadius="21" BorderThickness="1" IsHitTestVisible="False" />
+                <Border Classes="glow" CornerRadius="21" BorderThickness="1" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                            <GradientStop Color="#39A855F7" Offset="0" />
+                            <GradientStop Color="#16A855F7" Offset="0.48" />
+                            <GradientStop Color="#00A855F7" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.BorderBrush>
+                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                            <GradientStop Color="#AAC084FC" Offset="0" />
+                            <GradientStop Color="#60A855F7" Offset="0.48" />
+                            <GradientStop Color="#24B073FF" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.BorderBrush>
+                    <Border.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+                        </Transitions>
+                    </Border.Transitions>
+                </Border>
+                <TextBox Classes="query" Text="{Binding Query, Mode=TwoWay}"
+                         Height="42" CornerRadius="21" VerticalContentAlignment="Center"
+                         Padding="44,0,14,0" FocusAdorner="{x:Null}" Background="Transparent"
+                         BorderBrush="Transparent" BorderThickness="0"
+                         CaretBrush="{DynamicResource AccentLightBrush}" SelectionBrush="#706D3DA6"
+                         Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.Name="Поиск по журналу" />
+                <Path Data="M 16,9 A 7,7 0 1 1 2,9 A 7,7 0 1 1 16,9 M 14,14 L 19,19"
+                      Width="21" Height="21" Margin="14,0,0,0" HorizontalAlignment="Left"
+                      VerticalAlignment="Center" IsHitTestVisible="False" StrokeThickness="1.8"
+                      Stroke="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock x:Name="Suggestion" Classes="secondary" Text="Поиск по журналу"
+                           HorizontalAlignment="Left" VerticalAlignment="Center" Margin="46,0,14,0"
+                           TextTrimming="CharacterEllipsis" IsHitTestVisible="False" IsVisible="{Binding NoQuery}" />
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <WrapPanel>
+                <Button Classes="flat" Classes.active="{Binding All}" Command="{Binding Filter}"
+                        CommandParameter="Все" Content="Все" Margin="0,0,4,0" />
+                <Button Classes="flat" Classes.active="{Binding Info}" Command="{Binding Filter}"
+                        CommandParameter="INFO" Content="INFO" Margin="0,0,4,0" />
+                <Button Classes="flat" Classes.active="{Binding Success}" Command="{Binding Filter}"
+                        CommandParameter="SUCCESS" Content="SUCCESS" Margin="0,0,4,0" />
+                <Button Classes="flat" Classes.active="{Binding Warning}" Command="{Binding Filter}"
+                        CommandParameter="WARNING" Content="WARNING" Margin="0,0,4,0" />
+                <Button Classes="flat" Classes.active="{Binding Error}" Command="{Binding Filter}"
+                        CommandParameter="ERROR" Content="ERROR" Margin="0,0,4,0" />
+                <Button Classes="flat" Classes.active="{Binding Debug}" Command="{Binding Filter}"
+                        CommandParameter="DEBUG" Content="DEBUG" Margin="0,0,4,0" />
+            </WrapPanel>
+            <CheckBox Grid.Column="1" Content="Автопрокрутка" FontSize="12" VerticalAlignment="Center"
+                      IsChecked="{Binding Follow, Mode=TwoWay}" />
+        </Grid>
+        <Border Grid.Row="3" IsVisible="{Binding Confirming}" Background="{DynamicResource AccentMutedBrush}"
+                CornerRadius="14" Padding="12" Margin="0,0,0,12">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="Удалить весь журнал, включая скрытые фильтром записи?" TextWrapping="Wrap"
+                           VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button Grid.Column="1" Classes="secondary" Content="Отмена" Command="{Binding Cancel}" />
+                <Button Grid.Column="2" Classes="primary" Content="Удалить" Margin="8,0,0,0" Command="{Binding Clear}" />
+            </Grid>
+        </Border>
+        <Border Grid.Row="4" Background="{DynamicResource SurfaceBrush}" BorderThickness="1"
+                BorderBrush="{DynamicResource BorderBrush}" CornerRadius="18" Padding="14,8">
+            <Grid>
+                <ScrollViewer x:Name="LogScroll" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="Feed" ItemsSource="{Binding Rows}" Margin="0,0,6,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LogLine">
+                                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="2,10">
+                                    <Grid ColumnDefinitions="84,80,*,36">
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Text="{Binding Time}" FontSize="13" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Date}" Classes="caption" FontSize="11" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Level}" Foreground="{Binding Tint}"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" FontSize="12" />
+                                        <StackPanel Grid.Column="2" Spacing="3" Margin="0,0,6,0">
+                                            <TextBlock Text="{Binding Source}" Classes="caption" />
+                                            <TextBlock Text="{Binding Message}" Classes="body" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Classes="flat" Grid.Column="3" Click="CopyLine" Width="34"
+                                                ToolTip.Tip="Скопировать строку" AutomationProperties.Name="Скопировать строку">
+                                            <Path Data="M 5,5 H 16 V 17 H 5 Z M 2,13 V 2 H 12" Width="18" Height="19"
+                                                  StrokeThickness="1.5" Stroke="{DynamicResource TextSecondaryBrush}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Classes="secondary" IsVisible="{Binding Empty}" Text="{Binding EmptyText}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+        <TextBlock Grid.Row="5" Classes="caption" Margin="2,12,0,0" Text="{Binding Footer}" TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

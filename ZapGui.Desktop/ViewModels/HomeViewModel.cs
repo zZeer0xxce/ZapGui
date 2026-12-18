@@ -22,8 +22,33 @@ public sealed class HomeViewModel : SectionViewModel
     private string _configuration = "";
     private string _notice = "";
 
+    internal Action<string> Log { get; set; } = _ => { };
     public ToastViewModel Toast { get; } = new();
     public InstallationViewModel Installation { get; }
+    internal ConfigurationProfiles Profiles { get; } = new();
+    internal event Action? HistoryChanged;
+    public sealed record Option(string FileName, string Label)
+    {
+        public override string ToString() => Label;
+    }
+    public Option[] Options { get; private set; } = [];
+    public Option? SelectedOption
+    {
+        get => Array.Find(Options, item => item.FileName == Configuration);
+        set
+        {
+            if (value != null && Array.Exists(Options, item => ReferenceEquals(item, value)))
+                Configuration = value.FileName;
+        }
+    }
+
+    internal void UpdateOptions()
+    {
+        Options = Array.ConvertAll(Configurations, name => new Option(name, Profiles.Label(name)));
+        this.RaisePropertyChanged(nameof(Options));
+        this.RaisePropertyChanged(nameof(SelectedOption));
+    }
+
     public string[] Configurations => Installation.Names;
     public string Configuration
     {
@@ -63,6 +88,11 @@ public sealed class HomeViewModel : SectionViewModel
     internal HomeViewModel(Action<SectionViewModel> navigate, ICommand showAchievements, InstallationViewModel installation)
         : base("Главная", "Управление сессией Zapret", navigate)
     {
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Configuration))
+                this.RaisePropertyChanged(nameof(SelectedOption));
+        };
         ShowAchievements = showAchievements;
         Installation = installation;
         Installation.Updated += UpdateCatalog;
@@ -81,6 +111,9 @@ public sealed class HomeViewModel : SectionViewModel
     private void UpdateCatalog()
     {
         _configuration = ConfigurationHistory.Restore(Installation.Catalog, out var failed);
+        if (!Profiles.Load(Installation.Catalog))
+            Toast.Show("История недоступна", "Файл с названиями и историей не удалось прочитать.", warning: true);
+        UpdateOptions();
         if (failed)
             Toast.Show("Не удалось восстановить выбор", "Выбрана первая доступная конфигурация.", warning: true);
         this.RaisePropertyChanged(nameof(Configurations));
@@ -100,6 +133,26 @@ public sealed class HomeViewModel : SectionViewModel
         if (await StopAsync(true)) await StartAsync(true);
     }
 
+    internal async Task<bool> SwitchAsync(string previous, string target)
+    {
+        if (!IsRunning || Configuration != previous || target == previous ||
+            Array.IndexOf(Configurations, target) < 0) return false;
+        Log("switch");
+        if (!await StopAsync(true)) return false;
+        _configuration = target;
+        this.RaisePropertyChanged(nameof(Configuration));
+        await StartAsync();
+        return !IsRunning;
+    }
+
+    internal async Task RestoreAsync(string previous)
+    {
+        if (!CanSelect || Array.IndexOf(Configurations, previous) < 0) return;
+        Log("restore");
+        Configuration = previous;
+        await StartAsync();
+    }
+
     private async Task StartAsync(bool restarting = false)
     {
         var build = Installation.Catalog;
@@ -110,6 +163,7 @@ public sealed class HomeViewModel : SectionViewModel
         }
         var config = Configuration;
         var root = Installation.Folder;
+        Log(restarting ? "restart" : "request");
         Change(Phase.Starting);
         try
         {
@@ -118,8 +172,15 @@ public sealed class HomeViewModel : SectionViewModel
             _count++;
             _session.Restart();
             Change(Phase.Running);
+            Log("running");
             _timer.Start();
-            if (ConfigurationHistory.Save(build, config))
+            var recorded = Profiles.Record(config);
+            var saved = ConfigurationHistory.Save(build, config);
+            if (!recorded || !saved) Log("saveFailed");
+            if (recorded) HistoryChanged?.Invoke();
+            if (!recorded)
+                Toast.Show("Сессия запущена", saved ? "История не сохранена." : "История и выбор не сохранены.", warning: true);
+            else if (saved)
                 Toast.Show(restarting ? "Сессия перезапущена" : "Сессия запущена",
                     config.ToUpperInvariant(), success: true);
             else
@@ -130,6 +191,12 @@ public sealed class HomeViewModel : SectionViewModel
             Finish("Запрос прав администратора отменён.");
         }
         catch (Exception ex) { Finish(ex.Message); }
+    }
+
+    internal async Task<bool> PrepareTrayExitAsync()
+    {
+        if (IsBusy) return false;
+        return !IsRunning || await StopAsync();
     }
 
     private async Task<bool> StopAsync(bool restart = false)
@@ -163,6 +230,8 @@ public sealed class HomeViewModel : SectionViewModel
         _completed += _session.Elapsed;
         _session.Reset();
         var cancelled = notice is "Запуск отменён." or "Запрос прав администратора отменён.";
+        Log(cancelled ? "cancelled" : notice.Length == 0 ? "stopped" :
+            _phase == Phase.Stopping ? "stopFailed" : _phase == Phase.Running ? "ended" : "startFailed");
         Change(restart ? Phase.Starting : Phase.Off, cancelled ? "" : notice);
         if (restart) return;
         if (cancelled)

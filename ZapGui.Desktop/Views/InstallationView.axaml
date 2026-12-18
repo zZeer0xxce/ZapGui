@@ -18,6 +18,16 @@
                     <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
+            <Border Classes="card-large" IsVisible="{Binding TrayReady}">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="heading" Text="Системный трей" />
+                    <CheckBox Content="Прятать окно в трей при закрытии"
+                              IsChecked="{Binding CloseToTray, Mode=TwoWay}" />
+                    <TextBlock Classes="secondary" TextWrapping="Wrap"
+                               Text="В трее сессия продолжается. Для полного выхода нажмите правой кнопкой на значок молнии и выберите «Выйти из ZapGui»." />
+                    <Button Classes="secondary" Command="{Binding HideToTray}" Content="Свернуть в трей" />
+                </StackPanel>
+            </Border>
             <Border Classes="card-large" IsVisible="{Binding Connected}">
                 <StackPanel Spacing="12">
                     <TextBlock Classes="subtitle" Text="Процессы Windows" />

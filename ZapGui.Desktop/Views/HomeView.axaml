@@ -167,7 +167,7 @@
                                   Background="{DynamicResource SurfaceBrush}" VerticalContentAlignment="Center"
                                   BorderBrush="{DynamicResource BorderBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                                   AutomationProperties.Name="Конфигурация" IsEnabled="{Binding CanSelect}"
-                                  ItemsSource="{Binding Configurations}" SelectedItem="{Binding Configuration, Mode=TwoWay}">
+                                  ItemsSource="{Binding Options}" SelectedItem="{Binding SelectedOption, Mode=TwoWay}">
                             <ComboBox.Resources>
                                 <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{DynamicResource SurfaceColor}" />
                                 <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{DynamicResource BorderHoverColor}" />

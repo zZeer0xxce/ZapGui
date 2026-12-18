@@ -32,6 +32,11 @@ public sealed class InstallationViewModel : SectionViewModel
         var wasRechecking = _rechecking;
         _rechecking = false;
         var changed = wasRechecking || next.Free != _snapshot.Free;
+        if (!_busy && !_locked && next != EngineSnapshot.Pending && changed)
+        {
+            if (!next.Free) Log(next.Matched ? "observing" : "blocked");
+            else if (!wasRechecking) Log("free");
+        }
         _snapshot = next;
         this.RaisePropertyChanged(nameof(ProcessStatus));
         this.RaisePropertyChanged(nameof(ProcessDetails));
@@ -77,6 +82,31 @@ public sealed class InstallationViewModel : SectionViewModel
     private string _message = "";
 
     internal BuildCatalog? Catalog => _catalog;
+    private bool _trayReady;
+    private bool _closeToTray = TrayPreference.Load();
+    internal Action? HideRequested { get; set; }
+    public ICommand HideToTray { get; }
+    public bool TrayReady
+    {
+        get => _trayReady;
+        internal set => this.RaiseAndSetIfChanged(ref _trayReady, value);
+    }
+    public bool CloseToTray
+    {
+        get => _closeToTray;
+        set
+        {
+            if (value == _closeToTray) return;
+            if (!TrayPreference.Save(value))
+            {
+                Report("Не удалось сохранить настройку трея.");
+                this.RaisePropertyChanged(nameof(CloseToTray));
+                return;
+            }
+            this.RaiseAndSetIfChanged(ref _closeToTray, value);
+        }
+    }
+
     public bool Connected => _catalog != null;
     public bool Missing => !Connected;
     public bool CanEdit => !_busy && !_locked && !_rechecking;
@@ -88,11 +118,13 @@ public sealed class InstallationViewModel : SectionViewModel
     public string[] Names => _catalog?.Names ?? Array.Empty<string>();
     public ICommand Rescan { get; }
     internal event Action? Updated;
+    internal Action<string> Log { get; set; } = _ => { };
 
     internal InstallationViewModel(Action<SectionViewModel> navigate)
         : base("Настройки", "Папка Zapret", navigate)
     {
         _poll.Tick += async (_, _) => await PollAsync();
+        HideToTray = ReactiveCommand.Create(() => { if (TrayReady) HideRequested?.Invoke(); });
         Rescan = ReactiveCommand.CreateFromTask(() => LoadAsync(null));
     }
 
@@ -111,6 +143,7 @@ public sealed class InstallationViewModel : SectionViewModel
 
     internal void Report(string message)
     {
+        Log("folderDialog");
         _message = message;
         this.RaisePropertyChanged(nameof(Message));
     }
@@ -118,6 +151,7 @@ public sealed class InstallationViewModel : SectionViewModel
     internal async Task LoadAsync(string? path)
     {
         if (!CanEdit) return;
+        Log("scan");
         _busy = true;
         _pollVersion++;
         _poll.Stop();
@@ -133,6 +167,7 @@ public sealed class InstallationViewModel : SectionViewModel
                 found.Save();
                 return found;
             });
+            Log(Connected ? "connected" : "missing");
             _message = Connected ? "Основные файлы найдены. Запуск доступен на главной для проверенных файлов."
                 : "Выберите папку, в которой находятся service.bat и bin.";
         }
@@ -142,6 +177,7 @@ public sealed class InstallationViewModel : SectionViewModel
         {
             if (path == null || string.Equals(path, _catalog?.Root, StringComparison.OrdinalIgnoreCase))
                 _catalog = null;
+            Log("invalid");
             _message = ex.Message + (Connected ? " Сохранена прежняя сборка." : "");
         }
         finally

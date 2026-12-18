@@ -40,15 +40,19 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
-        Configurations = new("Конфигурации", "Здесь можно будет выбрать стратегию и добавить её в избранное.", Navigate);
         Testing = new("Тестирование", "Здесь можно будет сравнить конфигурации для текущей сети.", Navigate);
         Statistics = new("Статистика", "Здесь появятся график активности и история сессий.", Navigate);
         Achievements = new("Достижения", "Здесь появятся профиль, уровень и коллекция наград.", Navigate);
-        Logs = new("Логи", "Здесь появятся события приложения и сообщения об ошибках.", Navigate);
+        var journal = new LogsViewModel(Navigate);
+        Logs = journal;
         var installation = new InstallationViewModel(Navigate);
         Settings = installation;
+        installation.Log = journal.Add;
 
-        Home = new HomeViewModel(Navigate, Achievements.Open, installation);
+        var home = new HomeViewModel(Navigate, Achievements.Open, installation);
+        Home = home;
+        home.Log = journal.Add;
+        Configurations = new ConfigurationsViewModel(Navigate, home);
         _current = Home;
         Home.IsActive = true;
         ToggleSidebar = ReactiveCommand.Create(Toggle);
