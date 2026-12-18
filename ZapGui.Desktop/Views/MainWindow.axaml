@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:ZapGui.Desktop.Views"
         xmlns:vm="using:ZapGui.Desktop.ViewModels"
         xmlns:controls="using:ZapGui.Desktop.Controls"
         x:Class="ZapGui.Desktop.Views.MainWindow"
@@ -25,15 +26,16 @@
             <controls:Sidebar />
             <Grid Grid.Column="1" RowDefinitions="*,Auto" Margin="30,16,16,14">
                 <TransitioningContentControl Content="{Binding Current}"
-                                             HorizontalContentAlignment="Stretch"
-                                             VerticalContentAlignment="Stretch">
-
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch">
                     <TransitioningContentControl.PageTransition>
                         <CrossFade Duration="0:0:0.18" />
                     </TransitioningContentControl.PageTransition>
-
-                    <TransitioningContentControl.ContentTemplate>
-                        <DataTemplate x:DataType="vm:SectionViewModel">
+                    <TransitioningContentControl.DataTemplates>
+                        <DataTemplate DataType="{x:Type vm:HomeViewModel}" x:DataType="vm:HomeViewModel">
+                            <views:HomeView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:SectionViewModel}" x:DataType="vm:SectionViewModel">
                             <Grid RowDefinitions="Auto,*">
                                 <TextBlock Classes="title" Text="{Binding Title}" />
                                 <Border Grid.Row="1" Classes="card-large"
@@ -51,7 +53,7 @@
                                 </Border>
                             </Grid>
                         </DataTemplate>
-                    </TransitioningContentControl.ContentTemplate>
+                    </TransitioningContentControl.DataTemplates>
                 </TransitioningContentControl>
                 <TextBlock Grid.Row="1" IsVisible="{Binding SaveFailed}"
                            Text="Не удалось сохранить ширину панели для следующего запуска."

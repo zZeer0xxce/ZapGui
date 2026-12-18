@@ -4,7 +4,7 @@ using ReactiveUI;
 
 namespace ZapGui.Desktop.ViewModels;
 
-public sealed class SectionViewModel : ViewModelBase
+public class SectionViewModel : ViewModelBase
 {
     private bool _isActive;
 

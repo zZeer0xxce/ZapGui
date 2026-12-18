@@ -40,7 +40,6 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
-        Home = new("Главная", "Здесь появятся кнопка запуска, таймер сессии и выбор конфигурации.", Navigate);
         Configurations = new("Конфигурации", "Здесь можно будет выбрать стратегию и добавить её в избранное.", Navigate);
         Testing = new("Тестирование", "Здесь можно будет сравнить конфигурации для текущей сети.", Navigate);
         Statistics = new("Статистика", "Здесь появятся график активности и история сессий.", Navigate);
@@ -48,6 +47,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         Logs = new("Логи", "Здесь появятся события приложения и сообщения об ошибках.", Navigate);
         Settings = new("Настройки", "Здесь можно будет выбрать папку Zapret и настроить оформление.", Navigate);
 
+        Home = new HomeViewModel(Navigate, Achievements.Open);
         _current = Home;
         Home.IsActive = true;
         ToggleSidebar = ReactiveCommand.Create(Toggle);
