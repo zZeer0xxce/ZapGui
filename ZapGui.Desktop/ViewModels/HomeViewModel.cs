@@ -1,8 +1,11 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Threading;
 using ReactiveUI;
+using ZapGui.Desktop.Services;
 
 namespace ZapGui.Desktop.ViewModels;
 
@@ -11,16 +14,17 @@ public sealed class HomeViewModel : SectionViewModel
     private enum Phase { Off, Starting, Running, Stopping }
 
     private readonly Stopwatch _session = new();
-    private readonly DispatcherTimer _timer = new();
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private Phase _phase;
-    private bool _restart;
+    private SessionHost? _host;
     private TimeSpan _completed;
-    private int _sessionCount = 126;
-    private string _configuration = "GENERAL ALT2";
+    private int _count;
+    private string _configuration = "";
+    private string _notice = "";
 
-    public string[] Configurations { get; } = new[]
-        { "GENERAL", "GENERAL ALT", "GENERAL ALT2", "GENERAL ALT3", "GENERAL ALT4" };
-
+    public ToastViewModel Toast { get; } = new();
+    public InstallationViewModel Installation { get; }
+    public string[] Configurations => Installation.Names;
     public string Configuration
     {
         get => _configuration;
@@ -33,97 +37,153 @@ public sealed class HomeViewModel : SectionViewModel
 
     public ICommand TogglePower { get; }
     public ICommand Restart { get; }
-    public ICommand ShowAchievements { get; }
     public bool IsRunning => _phase == Phase.Running;
     public bool IsBusy => _phase is Phase.Starting or Phase.Stopping;
-    public bool CanToggle => !IsBusy;
-    public bool CanSelect => _phase == Phase.Off;
-    public string ActionName => IsRunning ? "Остановить демосессию" : "Запустить демосессию";
-    public string SelectionHint => CanSelect ? "Выбрать конфигурацию" : "Для смены конфигурации останови сессию";
+    public bool CanToggle => IsRunning || (CanSelect && Array.IndexOf(Configurations, Configuration) >= 0);
+    public bool CanSelect => _phase == Phase.Off && Installation.Connected && Installation.CanEdit && Installation.EngineFree;
+    public string ActionName => IsRunning ? "Остановить сессию" : "Запустить выбранную конфигурацию";
+    public string SelectionHint => CanSelect ? "Выбрать конфигурацию" : "Сначала остановите текущую сессию";
     public string Status => _phase switch
     {
-        Phase.Starting => "Запуск…",
-        Phase.Running => "Сессия активна",
-        Phase.Stopping when _restart => "Перезапуск…",
+        Phase.Starting => "Ожидание подтверждения и запуска…",
+        Phase.Running => "Ядро запущено",
         Phase.Stopping => "Остановка…",
         _ => "Выключено"
     };
 
-    private TimeSpan Elapsed => _completed + _session.Elapsed;
-    public string Today => FormatDuration(TimeSpan.FromMinutes(272) + Elapsed);
-    public string Total => FormatDuration(TimeSpan.FromMinutes(20538) + Elapsed);
-    public string Sessions => $"Сессий · {_sessionCount}";
-    public string Clock
-    {
-        get
-        {
-            var t = _session.Elapsed;
-            return $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
-        }
-    }
+    public string Notice => _notice;
+    public bool HasNotice => _notice.Length > 0;
+    public ICommand ShowAchievements { get; }
+    public string Sessions => _count.ToString();
+    public string LastSession { get; private set; } = "—";
+    public string Total => Format(_completed + _session.Elapsed);
+    public string Clock => Format(_session.Elapsed);
+    private static string Format(TimeSpan t) => $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
 
-    internal HomeViewModel(Action<SectionViewModel> navigate, ICommand showAchievements)
-        : base("Главная", "Управление демонстрационной сессией", navigate)
+    internal HomeViewModel(Action<SectionViewModel> navigate, ICommand showAchievements, InstallationViewModel installation)
+        : base("Главная", "Управление сессией Zapret", navigate)
     {
         ShowAchievements = showAchievements;
-        TogglePower = ReactiveCommand.Create(Toggle);
-        Restart = ReactiveCommand.Create(RestartSession);
-        _timer.Tick += OnTick;
-    }
-
-    private static string FormatDuration(TimeSpan t) => $"{(int)t.TotalHours} ч {t.Minutes:00} мин";
-
-    private void Toggle()
-    {
-        if (CanSelect)
-            Change(Phase.Starting);
-        else if (IsRunning)
-            Stop(false);
-    }
-
-    private void RestartSession()
-    {
-        if (IsRunning)
-            Stop(true);
-    }
-
-    private void Stop(bool restart)
-    {
-        _restart = restart;
-        _session.Stop();
-        _completed += _session.Elapsed;
-        _session.Reset();
-        Change(Phase.Stopping);
-    }
-
-    private void OnTick(object? sender, EventArgs e)
-    {
-        switch (_phase)
+        Installation = installation;
+        Installation.Updated += UpdateCatalog;
+        Installation.ModeChanged += Refresh;
+        TogglePower = ReactiveCommand.CreateFromTask(ToggleAsync);
+        Restart = ReactiveCommand.CreateFromTask(RestartAsync);
+        _timer.Tick += (_, _) =>
         {
-            case Phase.Starting:
-                _session.Restart();
-                _sessionCount++;
-                Change(Phase.Running);
-                break;
-            case Phase.Stopping:
-                Change(_restart ? Phase.Starting : Phase.Off);
-                break;
-            case Phase.Running:
+            if (IsRunning && _host?.Ended == true)
+                Finish("Ядро завершилось вне ZapGui. Проверьте состояние в настройках.");
+            else
                 RefreshTimes();
-                break;
+        };
+    }
+
+    private void UpdateCatalog()
+    {
+        _configuration = ConfigurationHistory.Restore(Installation.Catalog, out var failed);
+        if (failed)
+            Toast.Show("Не удалось восстановить выбор", "Выбрана первая доступная конфигурация.", warning: true);
+        this.RaisePropertyChanged(nameof(Configurations));
+        this.RaisePropertyChanged(nameof(Configuration));
+        Refresh();
+    }
+
+    private async Task ToggleAsync()
+    {
+        if (IsRunning) await StopAsync();
+        else if (CanToggle) await StartAsync();
+    }
+
+    private async Task RestartAsync()
+    {
+        if (!IsRunning) return;
+        if (await StopAsync(true)) await StartAsync(true);
+    }
+
+    private async Task StartAsync(bool restarting = false)
+    {
+        var build = Installation.Catalog;
+        if (build == null)
+        {
+            Finish("Папка сборки недоступна.");
+            return;
+        }
+        var config = Configuration;
+        var root = Installation.Folder;
+        Change(Phase.Starting);
+        try
+        {
+            _host = new SessionHost();
+            await _host.StartAsync(root, config);
+            _count++;
+            _session.Restart();
+            Change(Phase.Running);
+            _timer.Start();
+            if (ConfigurationHistory.Save(build, config))
+                Toast.Show(restarting ? "Сессия перезапущена" : "Сессия запущена",
+                    config.ToUpperInvariant(), success: true);
+            else
+                Toast.Show("Сессия запущена", "Не удалось сохранить выбор на диске.", warning: true);
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            Finish("Запрос прав администратора отменён.");
+        }
+        catch (Exception ex) { Finish(ex.Message); }
+    }
+
+    private async Task<bool> StopAsync(bool restart = false)
+    {
+        if (_host == null) return false;
+        Change(Phase.Stopping);
+        try
+        {
+            await _host.StopAsync();
+            Finish("", restart);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Finish(ex.Message);
+            return false;
         }
     }
 
-    private void Change(Phase phase)
+    private void Finish(string notice, bool restart = false)
     {
         _timer.Stop();
-        _phase = phase;
-        if (phase != Phase.Off)
+        _host?.Dispose();
+        _host = null;
+        _session.Stop();
+        if (_session.Elapsed > TimeSpan.Zero)
         {
-            _timer.Interval = TimeSpan.FromMilliseconds(IsBusy ? 600 : 1000);
-            _timer.Start();
+            LastSession = Format(_session.Elapsed);
+            this.RaisePropertyChanged(nameof(LastSession));
         }
+        _completed += _session.Elapsed;
+        _session.Reset();
+        var cancelled = notice is "Запуск отменён." or "Запрос прав администратора отменён.";
+        Change(restart ? Phase.Starting : Phase.Off, cancelled ? "" : notice);
+        if (restart) return;
+        if (cancelled)
+            Toast.Show("Запуск отменён", "Предыдущий сохранённый выбор не изменён.");
+        else if (notice.Length > 0)
+            Toast.Show("Проверьте состояние сессии", notice, warning: true);
+        else
+            Toast.Show("Сессия остановлена", $"Время работы · {LastSession}");
+    }
 
+    private void Change(Phase phase, string notice = "")
+    {
+        if (phase is Phase.Starting or Phase.Stopping) Toast.Hide();
+        _phase = phase;
+        _notice = notice;
+        Installation.SetLocked(phase != Phase.Off);
+        Refresh();
+    }
+
+    private void Refresh()
+    {
         this.RaisePropertyChanged(nameof(IsRunning));
         this.RaisePropertyChanged(nameof(IsBusy));
         this.RaisePropertyChanged(nameof(CanToggle));
@@ -132,13 +192,14 @@ public sealed class HomeViewModel : SectionViewModel
         this.RaisePropertyChanged(nameof(ActionName));
         this.RaisePropertyChanged(nameof(SelectionHint));
         this.RaisePropertyChanged(nameof(Sessions));
+        this.RaisePropertyChanged(nameof(Notice));
+        this.RaisePropertyChanged(nameof(HasNotice));
         RefreshTimes();
     }
 
     private void RefreshTimes()
     {
         this.RaisePropertyChanged(nameof(Clock));
-        this.RaisePropertyChanged(nameof(Today));
         this.RaisePropertyChanged(nameof(Total));
     }
 }

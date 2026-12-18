@@ -22,7 +22,8 @@
 
     <Grid RowDefinitions="44,*">
         <controls:WindowTitleBar />
-        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,6,14,14">
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,6,14,14"
+              IsEnabled="{ReflectionBinding !Home.IsBusy}">
             <controls:Sidebar />
             <Grid Grid.Column="1" RowDefinitions="*,Auto" Margin="30,16,16,14">
                 <TransitioningContentControl Content="{Binding Current}"
@@ -34,6 +35,9 @@
                     <TransitioningContentControl.DataTemplates>
                         <DataTemplate DataType="{x:Type vm:HomeViewModel}" x:DataType="vm:HomeViewModel">
                             <views:HomeView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:InstallationViewModel}" x:DataType="vm:InstallationViewModel">
+                            <views:InstallationView />
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type vm:SectionViewModel}" x:DataType="vm:SectionViewModel">
                             <Grid RowDefinitions="Auto,*">
@@ -59,6 +63,42 @@
                            Text="Не удалось сохранить ширину панели для следующего запуска."
                            Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             </Grid>
+        </Grid>
+        <Border Grid.Row="1" IsVisible="{ReflectionBinding Home.IsBusy}"
+                Background="#7F06060B" />
+        <Grid Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+              Margin="0,0,26,24" DataContext="{ReflectionBinding Home.Toast}">
+            <Border x:DataType="vm:ToastViewModel" IsVisible="{Binding Visible}"
+                    Width="350" Padding="15,14" CornerRadius="16"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="#594170" BorderThickness="1" BoxShadow="0 6 22 1 #76000000">
+                <Grid ColumnDefinitions="32,*,26" ColumnSpacing="10">
+                    <Border Background="{DynamicResource AccentMutedBrush}" Width="32" Height="32"
+                            CornerRadius="11" VerticalAlignment="Center">
+                        <Grid>
+                            <LucideIcon Kind="Check" Size="18" IsVisible="{Binding Success}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Foreground="{DynamicResource SuccessBrush}" />
+                            <LucideIcon Kind="Info" Size="18" IsVisible="{Binding Info}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AccentLightBrush}" />
+                            <LucideIcon Kind="Shield" Size="18" IsVisible="{Binding Warning}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Foreground="{DynamicResource WarningBrush}" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock Classes="body" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                        <TextBlock Classes="caption" Text="{Binding Detail}" TextWrapping="Wrap"
+                                   MaxLines="4" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="ghost" Command="{Binding Dismiss}"
+                            AutomationProperties.Name="Закрыть уведомление" VerticalAlignment="Center"
+                            Height="26" Width="26" Padding="0">
+                        <LucideIcon Kind="X" Size="15" />
+                    </Button>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </Window>

@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ZapGui.Desktop.Views.LaunchConfirmation"
+        Title="ZapGui · Подтверждение запуска"
+        Icon="/Assets/Icons/ZapGui.ico"
+        WindowDecorations="None" WindowStartupLocation="CenterScreen"
+        Width="468" SizeToContent="Height" CanResize="False"
+        Background="Transparent" TransparencyLevelHint="Transparent"
+        RequestedThemeVariant="Dark">
+    <Window.Styles>
+        <Style Selector="Button.action">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderBrush" Value="#34343F" />
+            <Setter Property="Background" Value="#1C1C24" />
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.action:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#292933" />
+            <Setter Property="BorderBrush" Value="#494858" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.launch">
+            <Setter Property="Background" Value="#C084FC" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="#170D22" />
+        </Style>
+        <Style Selector="Button.launch:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#D4A5FF" />
+            <Setter Property="Foreground" Value="#170D22" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.action:pressed /template/ ContentPresenter">
+            <Setter Property="Opacity" Value="0.78" />
+        </Style>
+    </Window.Styles>
+    <Border Background="#14141B" BorderThickness="1" BorderBrush="#41344F"
+            CornerRadius="20" Padding="24">
+        <StackPanel Spacing="18">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Border Width="46" Height="46" CornerRadius="15" Background="#29A855F7">
+                    <LucideIcon Kind="Shield" Size="24" StrokeWidth="1.7"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#C084FC" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="Запустить Zapret?" FontSize="20" FontWeight="SemiBold" Foreground="#F4F4F5" />
+                    <TextBlock Text="С правами администратора" FontSize="13" Foreground="#BAB7C8" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="action" Width="32" Height="32" Padding="0"
+                        AutomationProperties.Name="Закрыть" Click="CancelClick">
+                    <LucideIcon Kind="X" Size="16" />
+                </Button>
+            </Grid>
+            <Border Background="#0F0F14" CornerRadius="13" BorderBrush="#2C2937" BorderThickness="1" Padding="15">
+                <StackPanel Spacing="7">
+                    <TextBlock Name="ConfigText" FontWeight="SemiBold" FontSize="15" Foreground="#D1A1FF" TextWrapping="Wrap" />
+                    <ScrollViewer MaxHeight="90" HorizontalScrollBarVisibility="Disabled">
+                        <TextBlock Name="FileText" TextWrapping="Wrap" Foreground="#C0BECE" FontSize="13" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+            <StackPanel Spacing="8">
+                <TextBlock Text="Сценарий из этой папки может менять настройки Windows. Продолжайте, только если доверяете сборке."
+                           TextWrapping="Wrap" Foreground="#E0DFE9" FontSize="14" LineHeight="20" />
+                <TextBlock Text="При выходе из ZapGui сессия остановится."
+                           Foreground="#ABA8BB" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Name="CancelAction" Classes="action" Content="Отмена" Click="CancelClick" />
+                <Button Grid.Column="1" Classes="action launch" Click="ConfirmClick">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <LucideIcon Kind="Power" Size="17" StrokeWidth="1.8" />
+                        <TextBlock Text="Запустить" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

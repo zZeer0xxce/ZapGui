@@ -92,19 +92,57 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="14" Margin="0,0,6,2">
+    <Grid>
+        <Grid IsVisible="{Binding Installation.Missing}" RowDefinitions="Auto,*">
+            <TextBlock Classes="title" Text="Главная" />
+            <Border Grid.Row="1" Classes="card-large" MaxWidth="440"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="15">
+                    <LucideIcon Kind="Zap" Size="36" StrokeWidth="1.7"
+                                HorizontalAlignment="Center" Foreground="{DynamicResource AccentLightBrush}" />
+                    <TextBlock Classes="heading" Text="Zapret не подключён" HorizontalAlignment="Center" />
+                    <TextBlock Classes="secondary" Text="{Binding Installation.Message}"
+                               TextWrapping="Wrap" TextAlignment="Center" />
+                    <Button Classes="primary" Content="Открыть настройки" HorizontalAlignment="Center"
+                            Command="{Binding Installation.Open}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    <ScrollViewer IsVisible="{Binding Installation.Connected}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="14" Margin="0,0,6,2">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="title" Text="{Binding Title}" />
-                <Border Grid.Column="1" Background="{DynamicResource AccentMutedBrush}"
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="title" Text="{Binding Title}" />
+                    <TextBlock Classes="caption" Text="{Binding Installation.Summary}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Border Grid.Column="1" IsVisible="{Binding Installation.ShowControls}" Background="{DynamicResource AccentMutedBrush}"
                         CornerRadius="14" Padding="12,5" VerticalAlignment="Center"
-                        ToolTip.Tip="Тестовые данные. Реальный Zapret не запускается.">
+                        ToolTip.Tip="При закрытии окна своя сессия завершится.">
                     <TextBlock Classes="caption" Foreground="{DynamicResource AccentLightBrush}"
-                               Text="Деморежим" />
+                               Text="Локальная сборка" />
                 </Border>
             </Grid>
 
-            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="7">
+            <Border Grid.Row="1" Grid.RowSpan="3" Classes="card-large"
+                    IsVisible="{Binding Installation.ObservationOnly}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="490" Margin="0,24">
+                <StackPanel Spacing="15">
+                    <LucideIcon Kind="Power" Size="44" StrokeWidth="1.6"
+                                HorizontalAlignment="Center" Foreground="{DynamicResource AccentLightBrush}" />
+                    <TextBlock Classes="accent" Text="Наблюдение" HorizontalAlignment="Center" />
+                    <TextBlock Classes="heading" Text="{Binding Installation.ProcessStatus}"
+                               TextAlignment="Center" TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding Installation.ProcessMatched}" Spacing="4">
+                        <TextBlock Classes="caption" Text="Время процесса" HorizontalAlignment="Center" />
+                        <TextBlock Classes="display" Text="{Binding Installation.ProcessClock}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="secondary" TextAlignment="Center" TextWrapping="Wrap"
+                               Text="ZapGui не управляет внешними процессами. Подробности доступны в настройках." />
+                    <Button Classes="secondary" Content="Показать процессы" HorizontalAlignment="Center"
+                            Command="{Binding Installation.Open}" />
+                </StackPanel>
+            </Border>
+            <StackPanel Grid.Row="1" IsVisible="{Binding Installation.ShowControls}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="7">
                 <Grid Width="280" Height="210">
                     <Border Width="182" Height="182" CornerRadius="100" BorderThickness="1"
                             BorderBrush="{DynamicResource BorderBrush}" />
@@ -214,23 +252,28 @@
                             </ComboBox.ItemContainerTheme>
                         </ComboBox>
                     </Border>
-                    <Button Classes="secondary restart" Width="42" Padding="0" ToolTip.Tip="Перезапустить"
-                            AutomationProperties.Name="Перезапустить" IsEnabled="{Binding IsRunning}" Command="{Binding Restart}">
-                        <LucideIcon Kind="RefreshCw" Size="18" StrokeWidth="1.7" />
+                    <Button Classes="secondary restart" Padding="13,0"
+                            ToolTip.Tip="Остановить сессию и заново запустить эту же конфигурацию"
+                            AutomationProperties.Name="Перезапустить текущую конфигурацию"
+                            IsEnabled="{Binding IsRunning}" Command="{Binding Restart}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <LucideIcon Kind="RefreshCw" Size="17" StrokeWidth="1.7" />
+                            <TextBlock Text="Перезапустить" VerticalAlignment="Center" />
+                        </StackPanel>
                     </Button>
                 </StackPanel>
             </StackPanel>
 
-            <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+            <Grid Grid.Row="2" IsVisible="{Binding Installation.ShowControls}" ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
                 <Border Grid.Column="0" Classes="card" Padding="12,14">
                     <StackPanel Spacing="7">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <LucideIcon Kind="Clock" Size="17" StrokeWidth="1.7"
                                         Foreground="{DynamicResource AccentLightBrush}" />
-                            <TextBlock Text="Сегодня" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Text="Текущая" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Classes="heading" FontSize="17" Text="{Binding Today}" />
-                        <TextBlock Classes="caption" Text="За текущий день" />
+                        <TextBlock Classes="heading" FontSize="17" Text="{Binding Clock}" />
+                        <TextBlock Classes="caption" Text="Время сессии" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Classes="card" Padding="12,14">
@@ -241,34 +284,34 @@
                             <TextBlock Text="Всего" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock Classes="heading" FontSize="17" Text="{Binding Total}" />
-                        <TextBlock Classes="caption" Text="{Binding Sessions}" />
+                        <TextBlock Classes="caption" Text="С открытия GUI" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Classes="card" Padding="12,14">
                     <StackPanel Spacing="7">
                         <StackPanel Orientation="Horizontal" Spacing="7">
-                            <LucideIcon Kind="Flame" Size="17" StrokeWidth="1.7"
+                            <LucideIcon Kind="RefreshCw" Size="17" StrokeWidth="1.7"
                                         Foreground="{DynamicResource AccentLightBrush}" />
-                            <TextBlock Text="Серия" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Text="Запуски" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Classes="heading" FontSize="17" Text="14 дней" />
-                        <TextBlock Classes="caption" Text="Рекорд · 21 день" />
+                        <TextBlock Classes="heading" FontSize="17" Text="{Binding Sessions}" />
+                        <TextBlock Classes="caption" Text="С открытия GUI" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="3" Classes="card" Padding="12,14">
                     <StackPanel Spacing="7">
                         <StackPanel Orientation="Horizontal" Spacing="7">
-                            <LucideIcon Kind="Gem" Size="17" StrokeWidth="1.7"
+                            <LucideIcon Kind="Clock" Size="17" StrokeWidth="1.7"
                                         Foreground="{DynamicResource AccentLightBrush}" />
-                            <TextBlock Text="Уровень" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Text="Последняя" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Classes="heading" FontSize="17" Text="1" />
-                        <TextBlock Classes="caption" Text="720 / 1000 XP" />
+                        <TextBlock Classes="heading" FontSize="17" Text="{Binding LastSession}" />
+                        <TextBlock Classes="caption" Text="Завершённая" />
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <Button Grid.Row="3" Classes="goal" Command="{Binding ShowAchievements}"
+            <Button Grid.Row="3" IsVisible="{Binding Installation.ShowControls}" Classes="goal" Command="{Binding ShowAchievements}"
                     AutomationProperties.Name="Открыть достижения">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                     <Border Width="42" Height="42" CornerRadius="13" Background="{DynamicResource AccentMutedBrush}">
@@ -276,27 +319,17 @@
                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1" Spacing="9" VerticalAlignment="Center">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Classes="subtitle" Text="Постоянство" />
-                            <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Text="14 / 30 дней" />
-                        </Grid>
-                        <Border Height="6" CornerRadius="3" Background="{DynamicResource BorderBrush}">
-                            <Grid ColumnDefinitions="14*,16*">
-                                <Border CornerRadius="3">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                                            <GradientStop Color="#A855F7" Offset="0" />
-                                            <GradientStop Color="#DBABFF" Offset="1" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                </Border>
-                            </Grid>
-                        </Border>
+                        <TextBlock Classes="subtitle" Text="Достижения" />
+                        <TextBlock Classes="caption" Text="Прогресс появится после подключения статистики" TextWrapping="Wrap" />
                     </StackPanel>
                     <LucideIcon Grid.Column="2" Kind="ChevronRight" Size="18" VerticalAlignment="Center"
                                 Foreground="{DynamicResource TextSecondaryBrush}" />
                 </Grid>
             </Button>
+            <TextBlock Grid.Row="4" IsVisible="{Binding HasNotice}" Text="{Binding Notice}"
+                       Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+                       TextAlignment="Center" Margin="4" />
         </Grid>
     </ScrollViewer>
+    </Grid>
 </UserControl>

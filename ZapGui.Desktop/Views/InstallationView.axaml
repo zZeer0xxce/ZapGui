@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZapGui.Desktop.ViewModels"
+             x:Class="ZapGui.Desktop.Views.InstallationView"
+             x:DataType="vm:InstallationViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="20">
+            <TextBlock Classes="title" Text="Настройки" />
+            <Border Classes="card-large">
+                <StackPanel Spacing="14">
+                    <TextBlock Classes="heading" Text="Сборка Zapret" />
+                    <TextBlock Classes="accent" Text="{Binding Summary}" />
+                    <TextBlock Classes="body" Text="{Binding Folder}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" IsEnabled="{Binding CanEdit}">
+                        <Button Classes="primary" Click="PickFolder" Content="Выбрать папку" />
+                        <Button Classes="secondary" Command="{Binding Rescan}" Content="Проверить снова" />
+                    </StackPanel>
+                    <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card-large" IsVisible="{Binding Connected}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="subtitle" Text="Процессы Windows" />
+                    <TextBlock Classes="accent" Text="{Binding ProcessStatus}" TextWrapping="Wrap" />
+                    <TextBlock Classes="body" Text="{Binding ProcessDetails}" TextWrapping="Wrap" />
+                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                               Text="Обновление каждые 2 с. Запущенный процесс сам по себе не подтверждает доступность ресурсов." />
+                </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding Connected}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="subtitle" Text="Найденные конфигурации" />
+                    <ItemsControl ItemsSource="{Binding Names}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

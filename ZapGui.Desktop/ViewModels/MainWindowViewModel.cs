@@ -45,12 +45,14 @@ public sealed class MainWindowViewModel : ViewModelBase
         Statistics = new("Статистика", "Здесь появятся график активности и история сессий.", Navigate);
         Achievements = new("Достижения", "Здесь появятся профиль, уровень и коллекция наград.", Navigate);
         Logs = new("Логи", "Здесь появятся события приложения и сообщения об ошибках.", Navigate);
-        Settings = new("Настройки", "Здесь можно будет выбрать папку Zapret и настроить оформление.", Navigate);
+        var installation = new InstallationViewModel(Navigate);
+        Settings = installation;
 
-        Home = new HomeViewModel(Navigate, Achievements.Open);
+        Home = new HomeViewModel(Navigate, Achievements.Open, installation);
         _current = Home;
         Home.IsActive = true;
         ToggleSidebar = ReactiveCommand.Create(Toggle);
+        _ = installation.LoadAsync(null);
     }
 
     private void Navigate(SectionViewModel next)
