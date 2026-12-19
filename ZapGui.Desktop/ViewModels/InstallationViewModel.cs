@@ -7,7 +7,7 @@ using ZapGui.Desktop.Services;
 
 namespace ZapGui.Desktop.ViewModels;
 
-public sealed class InstallationViewModel : SectionViewModel
+public sealed partial class InstallationViewModel : SectionViewModel
 {
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(2) };
     private int _pollVersion;
@@ -46,6 +46,7 @@ public sealed class InstallationViewModel : SectionViewModel
         this.RaisePropertyChanged(nameof(ObservationOnly));
         if (wasRechecking) this.RaisePropertyChanged(nameof(CanEdit));
         if (changed) ModeChanged?.Invoke();
+        this.RaisePropertyChanged(nameof(CanSwitchBuild));
     }
 
     private async Task PollAsync()
@@ -125,6 +126,7 @@ public sealed class InstallationViewModel : SectionViewModel
         : base("Настройки", "Папка Zapret", navigate)
     {
         Filters = new ServiceOptionsViewModel(this);
+        InitUpdates();
         _poll.Tick += async (_, _) => await PollAsync();
         HideToTray = ReactiveCommand.Create(() => { if (TrayReady) HideRequested?.Invoke(); });
         Rescan = ReactiveCommand.CreateFromTask(() => LoadAsync(null));
@@ -204,5 +206,6 @@ public sealed class InstallationViewModel : SectionViewModel
         this.RaisePropertyChanged(nameof(Summary));
         this.RaisePropertyChanged(nameof(Message));
         this.RaisePropertyChanged(nameof(Names));
+        this.RaisePropertyChanged(nameof(CanSwitchBuild));
     }
 }

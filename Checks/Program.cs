@@ -264,4 +264,44 @@ collection.DraftName="Tester";
 collection.DraftVisible=false;
 collection.Save.Execute(null);
 Check(!collection.Visible && collection.Name=="Tester" && collection.Avatar=="T","profile update");
+Check(ReleaseFeed.Repo(" dev/ZapGui ")=="dev/ZapGui","repository format");
+foreach (var badRepo in new[]{"https://example.com/a","../dev","user/a?b","repo"})
+{
+    var blockedRepo=false;
+    try { ReleaseFeed.Repo(badRepo); } catch(InvalidDataException) { blockedRepo=true; }
+    Check(blockedRepo,"reject invalid repository");
+}
+var badDigest=false;
+try { ReleaseFeed.Verify([1,2,3]); } catch(InvalidDataException) { badDigest=true; }
+Check(badDigest,"reject incorrect SHA-256");
+var unpack=Directory.CreateTempSubdirectory("ZapGuiZip-").FullName;
+try
+{
+    foreach (var item in new[]{"../outside.txt","/absolute.txt","C:/file","safe/../file","dir/file:stream","CON.txt","folder/file.txt"})
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(buffer,System.IO.Compression.ZipArchiveMode.Create,true))
+        {
+            using var entry=zip.CreateEntry(item).Open();
+            entry.WriteByte(42);
+        }
+        var accepted=true;
+        try { ReleaseFeed.Extract(buffer.ToArray(),unpack,CancellationToken.None); }
+        catch(InvalidDataException) { accepted=false; }
+        Check(accepted==(item=="folder/file.txt"),"zip path "+item);
+    }
+    Check(File.ReadAllBytes(Path.Combine(unpack,"folder","file.txt")).Single()==42,"zip content");
+}
+finally { Directory.Delete(unpack,true); }
+var latestLink = "https://github.com/"+ReleaseFeed.Source+"/releases/tag/";
+var fallbackRelease=ReleaseFeed.FromRedirect(ReleaseFeed.Source,new Uri(latestLink+"2.0.0"));
+Check(fallbackRelease.Version=="2.0.0" && fallbackRelease.Download?.EndsWith("2.0.0.zip")==true,"release fallback");
+Check(ReleaseFeed.FromRedirect(ReleaseFeed.Source,new Uri(latestLink+"2.1.0")).Download==null,"no unverified update");
+foreach(var wrongLink in new[]{latestLink+"2.0.0-beta",latestLink.Replace("github.com","example.org")+"2.0.0",latestLink.Replace("https:","http:")+"2.0.0",latestLink.Replace("Flowseal","other")+"2.0.0"})
+{
+    var refused=false;
+    try { ReleaseFeed.FromRedirect(ReleaseFeed.Source,new Uri(wrongLink)); }
+    catch(InvalidDataException) { refused=true; }
+    Check(refused,"reject foreign or invalid release redirect");
+}
 Console.WriteLine($"PASS {count} checks");

@@ -54,6 +54,44 @@
                     <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
+            <Border Classes="card-large">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="heading" Text="Обновления и диагностика" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="secondary" Content="Отменить" IsVisible="{Binding Updating}" Command="{Binding CancelUpdate}" />
+                    </Grid>
+                    <TextBlock Classes="accent" Text="Zapret · Flowseal" />
+                    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding FlowText}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding !Updating}">
+                        <Button Classes="secondary" Content="Проверить Zapret" Command="{Binding CheckFlow}" />
+                        <Button Classes="secondary" Content="Выпуск ↗" IsVisible="{Binding HasBuildPage}" Command="{Binding OpenRelease}" CommandParameter="flow" />
+                    </StackPanel>
+                    <StackPanel Spacing="8" IsVisible="{Binding HasZip}">
+                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="ZIP 2.0.0 будет проверен по SHA-256 и подключён из новой папки. Подпись автора не проверяется. Списки и фильтры остаются в прежней папке. Для установки остановите ядро." />
+                        <Button Classes="primary" Content="Скачать и подключить 2.0.0" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding FetchBuild}" />
+                    </StackPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding HasRollback}">
+                        <TextBlock Classes="caption" Text="{Binding PreviousFolder}" TextWrapping="Wrap" />
+                        <Button Classes="secondary" Content="Вернуть предыдущую папку" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding UndoBuild}" />
+                    </StackPanel>
+                    <CheckBox Classes="voidCheck" IsEnabled="{Binding !Updating}" Content="Проверять выпуски Flowseal при открытии ZapGui" IsChecked="{Binding AutoFlow, Mode=TwoWay}" />
+                    <Border Background="{DynamicResource BorderBrush}" Height="1" />
+                    <TextBlock Classes="accent" Text="ZapGui · 0.10.0" />
+                    <StackPanel Spacing="10" IsEnabled="{Binding !Updating}">
+                        <TextBlock Classes="secondary" Text="{Binding AppText}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="secondary" Content="Проверить ZapGui" Command="{Binding CheckGui}" />
+                            <Button Classes="secondary" Content="{Binding AppLinkLabel}" Command="{Binding OpenRelease}" CommandParameter="app" />
+                        </StackPanel>
+                        <CheckBox Classes="voidCheck" Content="Проверять обновления ZapGui при открытии" IsChecked="{Binding AutoApp,Mode=TwoWay}" />
+                    </StackPanel>
+                    <Border Background="{DynamicResource BorderBrush}" Height="1" />
+                    <Button Classes="secondary" Content="Диагностика сборки" IsEnabled="{Binding !Updating}" Command="{Binding Diagnose}" />
+                    <Border IsVisible="{Binding HasResult}" Background="{DynamicResource AccentMutedBrush}" CornerRadius="12" Padding="12">
+                        <TextBlock Text="{Binding UpdateResult}" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
             <Border Classes="card-large" IsVisible="{Binding Connected}">
                 <Grid DataContext="{Binding Filters}">
                 <StackPanel x:DataType="vm:ServiceOptionsViewModel" Spacing="13">
@@ -124,7 +162,7 @@
                                     CommandParameter="ws-disorder2" Content="ws-disorder2" FontSize="13" />
                         </Grid>
                         </StackPanel>
-                        <CheckBox IsChecked="{Binding Updates, Mode=TwoWay}" Content="Проверять обновления сборки Zapret" />
+                        <CheckBox Classes="voidCheck" IsChecked="{Binding Updates, Mode=TwoWay}" Content="Проверять обновления сборки Zapret" />
                     </StackPanel>
                     <TextBlock Classes="secondary" Text="{Binding Notice}" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !Confirming}">
@@ -147,7 +185,7 @@
             <Border Classes="card-large" IsVisible="{Binding TrayReady}">
                 <StackPanel Spacing="10">
                     <TextBlock Classes="heading" Text="Системный трей" />
-                    <CheckBox Content="Прятать окно в трей при закрытии"
+                    <CheckBox Classes="voidCheck" Content="Прятать окно в трей при закрытии"
                               IsChecked="{Binding CloseToTray, Mode=TwoWay}" />
                     <TextBlock Classes="secondary" TextWrapping="Wrap"
                                Text="В трее сессия продолжается. Для полного выхода нажмите правой кнопкой на значок молнии и выберите «Выйти из ZapGui»." />
