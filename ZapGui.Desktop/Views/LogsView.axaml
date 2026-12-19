@@ -106,7 +106,7 @@
                 <Button Classes="flat" Classes.active="{Binding Debug}" Command="{Binding Filter}"
                         CommandParameter="DEBUG" Content="DEBUG" Margin="0,0,4,0" />
             </WrapPanel>
-            <CheckBox Grid.Column="1" Content="Автопрокрутка" FontSize="12" VerticalAlignment="Center"
+            <CheckBox Classes="voidCheck" Grid.Column="1" Content="Автопрокрутка" FontSize="12" VerticalAlignment="Center"
                       IsChecked="{Binding Follow, Mode=TwoWay}" />
         </Grid>
         <Border Grid.Row="3" IsVisible="{Binding Confirming}" Background="{DynamicResource AccentMutedBrush}"

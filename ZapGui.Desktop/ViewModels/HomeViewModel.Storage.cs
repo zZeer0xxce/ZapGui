@@ -9,6 +9,8 @@ namespace ZapGui.Desktop.ViewModels;
 public sealed partial class HomeViewModel
 {
     private SessionLedger? _ledger;
+    internal SessionLedger? Ledger => _ledger;
+    public AchievementsViewModel? Rewards { get; internal set; }
     private string? _sessionId;
     private string _sessionName = "";
     private long _startedUtc;
@@ -110,6 +112,7 @@ public sealed partial class HomeViewModel
         }
         catch (Exception) { StorageFailed(); }
         finally { if (done) _sessionId = null; }
+        Rewards?.Sync();
         ActivityChanged?.Invoke();
     }
 }

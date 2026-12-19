@@ -9,6 +9,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <Compile Include="../ZapGui.Desktop/Services/SessionLedger.cs" />
+    <Compile Include="../ZapGui.Desktop/Services/Rewards.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/AchievementsViewModel.cs" />
     <Compile Include="../ZapGui.Desktop/Services/Activity.cs" />
     <Compile Include="../ZapGui.Desktop/ViewModels/StatisticsViewModel.cs" />
     <Compile Include="../ZapGui.Desktop/ViewModels/HomeViewModel.Storage.cs" />

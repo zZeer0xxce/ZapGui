@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZapGui.Desktop.ViewModels"
+             x:Class="ZapGui.Desktop.Views.AchievementsView"
+             x:DataType="vm:AchievementsViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.mode">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Tab" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12" Padding="6,10">
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.mode:pointerover /template/ Border#Tab, Button.mode:focus-visible /template/ Border#Tab">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Button.mode.active">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.mode.active /template/ Border#Tab">
+            <Setter Property="BorderBrush" Value="#64C084FC" />
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Offset="0" Color="#44A855F7" />
+                    <GradientStop Offset="1" Color="#0EA855F7" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="TextBox.profile /template/ Border, TextBox.profile:pointerover /template/ Border, TextBox.profile:focus /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="16" Margin="0,0,10,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="title" Text="Достижения" />
+                <Button Grid.Column="1" Classes="secondary" Content="Изменить профиль" Command="{Binding Edit}"
+                        IsVisible="{Binding !Editing}" IsEnabled="{Binding Ready}" />
+            </Grid>
+            <Border BorderBrush="#584473" BorderThickness="1" CornerRadius="20" Padding="20">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,70%">
+                        <GradientStop Offset="0" Color="#302043" />
+                        <GradientStop Offset="0.7" Color="#191720" />
+                        <GradientStop Offset="1" Color="#17161D" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel Spacing="15">
+                    <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="16">
+                        <Border Width="72" Height="72" CornerRadius="36" BorderBrush="{Binding RankTint}" BorderThickness="2" Background="#21182E">
+                            <TextBlock Text="{Binding Avatar}" Foreground="{DynamicResource AccentLightBrush}" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
+                            <TextBlock Classes="heading" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                            <TextBlock Foreground="{DynamicResource AccentLightBrush}" Text="{Binding Badge}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                            <TextBlock Classes="subtitle" Text="{Binding LevelText}" VerticalAlignment="Center" />
+                            <Border Width="54" Height="54" CornerRadius="16" Background="#66120E1A" BorderBrush="{Binding RankTint}" BorderThickness="1" ToolTip.Tip="Ранг профиля">
+                                <TextBlock FontSize="24" FontWeight="Bold" Foreground="{Binding RankTint}" Text="{Binding Rank}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="secondary" FontSize="13" Text="{Binding Lifetime}" />
+                            <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding XP}" />
+                        </Grid>
+                        <ProgressBar Maximum="100" Value="{Binding Percent,Mode=OneWay}" Height="8" Background="#36303F">
+                            <ProgressBar.Foreground>
+                                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                    <GradientStop Offset="0" Color="#9745E4" />
+                                    <GradientStop Offset="1" Color="#DEB0FF" />
+                                </LinearGradientBrush>
+                            </ProgressBar.Foreground>
+                        </ProgressBar>
+                        <TextBlock Classes="caption" Text="1 XP за каждые 6 минут работы. Награды за достижения начисляются один раз." TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="10" IsVisible="{Binding Editing}">
+                        <TextBlock Classes="caption" Text="Никнейм" />
+                        <Border BorderBrush="#71598A" BorderThickness="1" CornerRadius="11" Background="{DynamicResource BackgroundBrush}">
+                            <TextBox Classes="profile" MaxLength="24" Text="{Binding DraftName,Mode=TwoWay}" Padding="12,9" AutomationProperties.Name="Никнейм" />
+                        </Border>
+                        <Grid ColumnDefinitions="*,2*" ColumnSpacing="16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="caption" Text="Аватар" />
+                                <Grid ColumnDefinitions="40,*,40">
+                                    <Button Classes="mode" Command="{Binding Symbol}" CommandParameter="back" Content="‹" AutomationProperties.Name="Предыдущий аватар" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Text="{Binding DraftAvatar}" />
+                                    <Button Grid.Column="2" Classes="mode" Command="{Binding Symbol}" CommandParameter="next" Content="›" AutomationProperties.Name="Следующий аватар" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Classes="caption" Text="Титул из открытых достижений" />
+                                <Grid ColumnDefinitions="40,*,40">
+                                    <Button Classes="mode" Command="{Binding SelectTitle}" CommandParameter="back" Content="‹" AutomationProperties.Name="Предыдущий титул" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Text="{Binding DraftTitle}" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="2" Classes="mode" Command="{Binding SelectTitle}" CommandParameter="next" Content="›" AutomationProperties.Name="Следующий титул" />
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox Classes="voidCheck" Content="Показывать уровень, ближайшую цель и уведомления о наградах" IsChecked="{Binding DraftVisible,Mode=TwoWay}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                            <Button Classes="secondary" Command="{Binding Cancel}" Content="Отмена" />
+                            <Button Classes="primary" Command="{Binding Save}" Content="Сохранить" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="subtitle" Text="Коллекция" />
+                <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Count}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="5">
+                <Button Classes="mode" Classes.active="{Binding All}" Content="Все" Command="{Binding Filter}" CommandParameter="all" />
+                <Button Grid.Column="1" Classes="mode" Classes.active="{Binding Won}" Content="Полученные" Command="{Binding Filter}" CommandParameter="won" />
+                <Button Grid.Column="2" Classes="mode" Classes.active="{Binding Locked}" Content="Закрытые" Command="{Binding Filter}" CommandParameter="locked" />
+            </Grid>
+            <TextBlock IsVisible="{Binding NoItems}" Classes="secondary" Text="Здесь пока нет достижений." HorizontalAlignment="Center" />
+            <ItemsControl ItemsSource="{Binding Items}" Margin="-4,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Medal">
+                        <Border Classes="card" Margin="4" Padding="14">
+                            <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10">
+                                <Grid ColumnDefinitions="38,*,Auto" ColumnSpacing="9">
+                                    <Border Background="#1BFFFFFF" CornerRadius="11" Width="38" Height="38">
+                                        <Grid>
+                                            <LucideIcon Kind="Trophy" IsVisible="{Binding !Secret}" Size="20" Foreground="{Binding Tint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock IsVisible="{Binding Secret}" Text="?" FontSize="19" Foreground="{Binding Tint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock FontSize="12" Text="{Binding Tier}" Foreground="{Binding Tint}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" FontWeight="SemiBold" FontSize="12" Text="{Binding Points}" Foreground="{Binding Tint}" VerticalAlignment="Center" />
+                                </Grid>
+                                <TextBlock Grid.Row="1" Classes="secondary" FontSize="13" TextWrapping="Wrap" Text="{Binding Description}" />
+                                <ProgressBar Grid.Row="2" Height="5" Maximum="100" Value="{Binding Progress,Mode=OneWay}" Foreground="{Binding Tint}" Background="#312D3B" />
+                                <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="caption" Text="{Binding Status}" />
+                                    <LucideIcon Grid.Column="1" Kind="Check" Size="16" IsVisible="{Binding Earned}" Foreground="{DynamicResource SuccessBrush}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -41,37 +41,15 @@
                                 </Transitions>
                             </Border.Transitions>
                         </Border>
-                        <Border Name="ActiveLayer"
-                                CornerRadius="22"
-                                BorderThickness="1"
+                        <Border Name="ActiveLayer" CornerRadius="22"
+                                Background="{DynamicResource AccentMutedBrush}"
+                                BorderBrush="#50C084FC" BorderThickness="1"
                                 IsHitTestVisible="False">
-
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0%,50%"
-                                                     EndPoint="100%,50%">
-                                    <GradientStop Color="#45A855F7" Offset="0" />
-                                    <GradientStop Color="#28A855F7" Offset="0.25" />
-                                    <GradientStop Color="#12A855F7" Offset="0.60" />
-                                    <GradientStop Color="#05A855F7" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0%,50%"
-                                                     EndPoint="100%,50%">
-                                    <GradientStop Color="#80C084FC" Offset="0" />
-                                    <GradientStop Color="#35C084FC" Offset="0.45" />
-                                    <GradientStop Color="#18C084FC" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
-
                             <Border.Transitions>
                                 <Transitions>
-                                    <DoubleTransition Property="Opacity"
-                                                      Duration="0:0:0.20" />
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
                                 </Transitions>
                             </Border.Transitions>
-
                         </Border>
                         <Border Name="FocusRing" CornerRadius="22" BorderThickness="1"
                                 BorderBrush="{DynamicResource AccentLightBrush}"
@@ -83,24 +61,16 @@
                                           Content="{TemplateBinding Content}"
                                           HorizontalContentAlignment="Stretch"
                                           VerticalContentAlignment="Center" />
-                        <Border Name="Marker"
-                                Width="3"
-                                Height="24"
-                                Margin="-12,0,0,0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
+                        <Border Name="Marker" Width="3" Height="22" Margin="-12,0,0,0"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Background="{DynamicResource AccentLightBrush}"
-                                CornerRadius="3"
-                                BoxShadow="0 0 8 2 #BBA855F7, 0 0 20 4 #60A855F7"
+                                CornerRadius="2" BoxShadow="0 0 12 3 #A0A855F7"
                                 IsHitTestVisible="False">
-
                             <Border.Transitions>
                                 <Transitions>
-                                    <DoubleTransition Property="Opacity"
-                                                      Duration="0:0:0.20" />
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
                                 </Transitions>
                             </Border.Transitions>
-
                         </Border>
                     </Grid>
                 </ControlTemplate>
@@ -223,14 +193,14 @@
                 <Grid ColumnDefinitions="44,*" ClipToBounds="True">
                     <Border Width="32" Height="32" CornerRadius="16"
                             Background="{DynamicResource AccentMutedBrush}">
-                        <TextBlock Text="V" Foreground="{DynamicResource AccentLightBrush}"
+                        <TextBlock Text="{Binding Achievements.Avatar}" Foreground="{DynamicResource AccentLightBrush}"
                                    FontWeight="SemiBold" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Classes="label" Text="Void" FontWeight="SemiBold"
+                        <TextBlock Classes="label" Text="{Binding Achievements.Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Classes="label" Text="Уровень 1" FontSize="12" />
+                        <TextBlock Classes="label" Text="{Binding Achievements.SidebarText}" FontSize="12" />
                     </StackPanel>
                 </Grid>
             </Button>

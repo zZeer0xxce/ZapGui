@@ -8,7 +8,7 @@ using Microsoft.Data.Sqlite;
 
 namespace ZapGui.Desktop.Services;
 
-internal sealed class SessionLedger
+internal sealed partial class SessionLedger
 {
     private readonly string _connection;
     internal static SessionLedger Local()

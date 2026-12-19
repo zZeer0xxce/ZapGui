@@ -15,7 +15,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     public SectionViewModel Configurations { get; }
     public SectionViewModel Testing { get; }
     public SectionViewModel Statistics { get; }
-    public SectionViewModel Achievements { get; }
+    public AchievementsViewModel Achievements { get; }
     public SectionViewModel Logs { get; }
     public SectionViewModel Settings { get; }
     public ICommand ToggleSidebar { get; }
@@ -42,7 +42,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     {
 
 
-        Achievements = new("Достижения", "Здесь появятся профиль, уровень и коллекция наград.", Navigate);
+        Achievements = new AchievementsViewModel(Navigate);
         var journal = new LogsViewModel(Navigate);
         Logs = journal;
         var installation = new InstallationViewModel(Navigate);
@@ -51,6 +51,7 @@ public sealed class MainWindowViewModel : ViewModelBase
 
         var home = new HomeViewModel(Navigate, Achievements.Open, installation);
         Home = home;
+        Achievements.Attach(home);
         Statistics = new StatisticsViewModel(Navigate, home);
         home.OpenStatistics = Statistics.Open;
         home.Log = journal.Add;
@@ -66,6 +67,7 @@ public sealed class MainWindowViewModel : ViewModelBase
             if (date == System.DateTime.Today) return;
             date = System.DateTime.Today;
             home.UpdateDay();
+            Achievements.Sync();
             if (Statistics.IsActive) ((StatisticsViewModel)Statistics).Refresh();
         };
         calendarTimer.Start();

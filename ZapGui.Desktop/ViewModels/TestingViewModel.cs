@@ -361,6 +361,7 @@ public sealed class TestingViewModel : SectionViewModel
         if (finished)
         {
             _home.Log("tested");
+            if (Full) _home.Rewards?.Sync(fullTest:true);
             if (names.Length == 1 && !rows[0].BothReady)
                 _message += " Доступность обоих сайтов не подтверждена в двух кругах.";
             _best = names.Length > 1 ? ProbeScore.Best(rows) : null;
