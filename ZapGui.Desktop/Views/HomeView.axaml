@@ -313,7 +313,13 @@
                     <StackPanel Spacing="7">
                         <TextBlock Classes="secondary" FontSize="13" Text="{ReflectionBinding Rewards.LevelText}" />
                         <TextBlock FontSize="15" FontWeight="SemiBold" Text="{ReflectionBinding Rewards.XP}" />
-                        <ProgressBar Height="5" Maximum="100" Value="{ReflectionBinding Rewards.Percent,Mode=OneWay}" Foreground="{DynamicResource AccentLightBrush}" Background="#35303D" />
+                        <Border Height="5" MinWidth="0" HorizontalAlignment="Stretch"
+                                CornerRadius="2.5" ClipToBounds="True" Background="#35303D">
+                            <ProgressBar Height="5" MinHeight="0" MinWidth="0" HorizontalAlignment="Stretch"
+                                         Margin="0" Padding="0" BorderThickness="0" Background="Transparent"
+                                         Maximum="100" Value="{ReflectionBinding Rewards.Percent,Mode=OneWay}"
+                                         Foreground="{DynamicResource AccentLightBrush}" />
+                        </Border>
                     </StackPanel>
                 </Border>
             </Grid>

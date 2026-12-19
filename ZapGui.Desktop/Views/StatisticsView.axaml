@@ -178,14 +178,20 @@
                             <TextBlock Grid.Row="4" Classes="caption" FontSize="10" Text="Пт" />
                             <TextBlock Grid.Row="6" Classes="caption" FontSize="10" Text="Вс" />
                         </Grid>
-                        <ItemsControl Grid.Column="1" Height="98" ItemsSource="{Binding Cells}">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="53" Rows="7" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ActivityCell">
-                                    <Border Margin="1" CornerRadius="2" Background="{Binding Tint}" ToolTip.Tip="{Binding Tip}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <Viewbox Grid.Column="1" Height="98" Stretch="Fill" UseLayoutRounding="False">
+                            <ItemsControl Width="742" Height="98" ItemsSource="{Binding Cells}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="53" Rows="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ActivityCell">
+                                        <Border Margin="1" CornerRadius="2" Background="{Binding Tint}" ToolTip.Tip="{Binding Tip}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Viewbox>
                     </Grid>
                     <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
                         <TextBlock Classes="caption" Text="0" />

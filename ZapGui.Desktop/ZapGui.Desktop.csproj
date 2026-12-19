@@ -6,6 +6,13 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         <ApplicationIcon>Assets\Icons\ZapGui.ico</ApplicationIcon>
+        <Version>1.0.0</Version>
+        <AssemblyVersion>1.0.0.0</AssemblyVersion>
+        <FileVersion>1.0.0.0</FileVersion>
+        <InformationalVersion>1.0.0</InformationalVersion>
+        <Product>ZapGui</Product>
+        <Authors>zZeer0xxce</Authors>
+        <Description>Графический интерфейс для управления Zapret</Description>
     </PropertyGroup>
 
     <ItemGroup>
@@ -30,4 +37,9 @@
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
         <PackageReference Include="ReactiveUI.Avalonia" Version="11.3.8"/>
     </ItemGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <DebugType>none</DebugType>
+        <DebugSymbols>false</DebugSymbols>
+    </PropertyGroup>
 </Project>

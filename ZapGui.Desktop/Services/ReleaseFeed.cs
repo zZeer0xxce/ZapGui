@@ -39,7 +39,7 @@ internal static class ReleaseFeed
                 uri.Host is not ("api.github.com" or "github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com"))
                 throw new InvalidDataException("Неожиданный адрес загрузки.");
             using var request=new HttpRequestMessage(HttpMethod.Get,uri);
-            request.Headers.UserAgent.ParseAdd("ZapGui/0.10.0");
+            request.Headers.UserAgent.ParseAdd("ZapGui/1.0.0");
             using var response=await Client.SendAsync(request,token);
             if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location)
             { uri=new Uri(uri,location); continue; }
@@ -105,7 +105,7 @@ internal static class ReleaseFeed
         try
         {
             using var request=new HttpRequestMessage(HttpMethod.Get,$"https://github.com/{repo}/releases/latest");
-            request.Headers.UserAgent.ParseAdd("ZapGui/0.10.0");
+            request.Headers.UserAgent.ParseAdd("ZapGui/1.0.0");
             using var response=await Client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,second.Token);
             token.ThrowIfCancellationRequested();
             if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location)

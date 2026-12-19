@@ -76,7 +76,7 @@
                     </StackPanel>
                     <CheckBox Classes="voidCheck" IsEnabled="{Binding !Updating}" Content="Проверять выпуски Flowseal при открытии ZapGui" IsChecked="{Binding AutoFlow, Mode=TwoWay}" />
                     <Border Background="{DynamicResource BorderBrush}" Height="1" />
-                    <TextBlock Classes="accent" Text="ZapGui · 0.10.0" />
+                    <TextBlock Classes="accent" Text="ZapGui · 1.0.0" />
                     <StackPanel Spacing="10" IsEnabled="{Binding !Updating}">
                         <TextBlock Classes="secondary" Text="{Binding AppText}" TextWrapping="Wrap" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
