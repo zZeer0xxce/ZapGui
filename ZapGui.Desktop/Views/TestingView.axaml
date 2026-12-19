@@ -1,0 +1,229 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ZapGui.Desktop.ViewModels"
+             xmlns:svc="using:ZapGui.Desktop.Services"
+             x:Class="ZapGui.Desktop.Views.TestingView" x:DataType="vm:TestingViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.mode">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Tab" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12" Padding="6,10">
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.mode:pointerover /template/ Border#Tab, Button.mode:focus-visible /template/ Border#Tab">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Button.mode.active">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.mode.active /template/ Border#Tab">
+            <Setter Property="BorderBrush" Value="#64C084FC" />
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Offset="0" Color="#44A855F7" />
+                    <GradientStop Offset="1" Color="#0EA855F7" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="TextBox.profile /template/ Border, TextBox.profile:pointerover /template/ Border, TextBox.profile:focus /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBlock.signal">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="TextBlock.signal.good">
+            <Setter Property="Foreground" Value="#4ADE80" />
+        </Style>
+        <Style Selector="TextBlock.signal.partial">
+            <Setter Property="Foreground" Value="#FBBF24" />
+        </Style>
+        <Style Selector="TextBlock.signal.failed">
+            <Setter Property="Foreground" Value="#FB838E" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="14" Margin="0,0,8,6">
+            <TextBlock Classes="title" Text="Тестирование" />
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption" Text="{Binding Network}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="secondary" Command="{Binding RefreshNetwork}" IsEnabled="{Binding Idle}" ToolTip.Tip="Обновить сеть">
+                    <LucideIcon Kind="RefreshCw" Size="16" />
+                </Button>
+            </Grid>
+            <Border Classes="card" IsVisible="{Binding Idle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <LucideIcon Kind="FlaskConical" Size="20" Foreground="{DynamicResource AccentLightBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="Проверка HTTPS" Classes="subtitle" Margin="9,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Профиль" Classes="caption" VerticalAlignment="Center" />
+                            <Border BorderBrush="#59B477F5" BorderThickness="1" Background="{DynamicResource BackgroundBrush}" CornerRadius="10">
+                                <TextBox Classes="profile" Text="{Binding Profile, Mode=TwoWay}" MaxLength="28" Width="128"
+                                         VerticalContentAlignment="Center" Padding="10,0" CaretBrush="{DynamicResource AccentLightBrush}"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.Name="Профиль сети" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                        <Button Classes="mode" Classes.active="{Binding Quick}" Command="{Binding SetMode}" CommandParameter="quick" Content="Быстрый" />
+                        <Button Grid.Column="1" Classes="mode" Classes.active="{Binding Custom}" Command="{Binding SetMode}" CommandParameter="custom" Content="Выборочный" />
+                        <Button Grid.Column="2" Classes="mode" Classes.active="{Binding Full}" Command="{Binding SetMode}" CommandParameter="full" Content="Полный" />
+                    </Grid>
+                    <ScrollViewer MaxHeight="156" IsVisible="{Binding Custom}" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Choices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TestChoice">
+                                    <CheckBox Content="{Binding Label}" IsChecked="{Binding Marked, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Text="YouTube и Discord   ·   Контрольный сайт — example.com" TextWrapping="Wrap" Classes="secondary" />
+                    <TextBlock Text="Два круга по три запроса. Для рекомендации оба основных сайта должны ответить дважды." TextWrapping="Wrap" Classes="caption" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Plan}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Grid.Column="1" Classes="primary" IsEnabled="{Binding CanStart}" Command="{Binding Start}" Content="Проверить" IsVisible="{Binding !Missing}" />
+                        <Button Grid.Column="1" Classes="primary" Command="{Binding Settings}" Content="Настройки" IsVisible="{Binding Missing}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding Confirming}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="subtitle" Text="Начать проверку?" />
+                    <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Classes="primary" Command="{Binding Accept}" Content="Начать" />
+                        <Button Classes="secondary" Command="{Binding Cancel}" Content="Отмена" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding Running}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="subtitle" Text="Ход проверки" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" Height="7" Foreground="{DynamicResource AccentLightBrush}" Background="#302C39" />
+                    <TextBlock Text="{Binding Progress}" Classes="secondary" TextWrapping="Wrap" />
+                    <Button Command="{Binding Cancel}" Classes="secondary" Content="Отменить проверку" IsEnabled="{Binding CanCancel}" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding ServiceTitle}" Classes="subtitle" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="46,*,140,104,104">
+                        <TextBlock Grid.Column="1" Classes="caption" Text="Сайт" />
+                        <TextBlock Grid.Column="2" Classes="caption" Text="Статус" />
+                        <TextBlock Grid.Column="3" Classes="caption" HorizontalAlignment="Right" Text="Запрос 1" />
+                        <TextBlock Grid.Column="4" Classes="caption" HorizontalAlignment="Right" Text="Запрос 2" />
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" />
+                    <Grid ColumnDefinitions="46,*,140,104,104">
+                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11" Background="#38202B" HorizontalAlignment="Left">
+                            <TextBlock Text="▶" FontWeight="Bold" FontSize="16" Foreground="#FF8089" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <TextBlock Text="YouTube" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="www.youtube.com" ToolTip.Tip="www.youtube.com" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Classes="signal" Classes.good="{Binding YouTube.Good}" Classes.partial="{Binding YouTube.Partial}"
+                                       Classes.failed="{Binding YouTube.Failed}" Text="{Binding YouTube.Status}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption" Text="{Binding YouTube.Short}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="3" Text="{Binding YouTube.RoundOne}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Text="{Binding YouTube.RoundTwo}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" />
+                    <Grid ColumnDefinitions="46,*,140,104,104">
+                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11" Background="#262546" HorizontalAlignment="Left">
+                            <TextBlock Text="D" FontWeight="Bold" FontSize="16" Foreground="#A7ACFF" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <TextBlock Text="Discord" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="discord.com" ToolTip.Tip="discord.com" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Classes="signal" Classes.good="{Binding Discord.Good}" Classes.partial="{Binding Discord.Partial}"
+                                       Classes.failed="{Binding Discord.Failed}" Text="{Binding Discord.Status}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption" Text="{Binding Discord.Short}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="3" Text="{Binding Discord.RoundOne}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Text="{Binding Discord.RoundTwo}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" />
+                    <Grid ColumnDefinitions="46,*,140,104,104">
+                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="11" Background="#2D203C" HorizontalAlignment="Left">
+                            <TextBlock Text="◎" FontWeight="Bold" FontSize="16" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <TextBlock Text="Контроль" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="example.com" ToolTip.Tip="example.com" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Classes="signal" Classes.good="{Binding ControlSite.Good}" Classes.partial="{Binding ControlSite.Partial}"
+                                       Classes.failed="{Binding ControlSite.Failed}" Text="{Binding ControlSite.Status}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption" Text="{Binding ControlSite.Short}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="3" Text="{Binding ControlSite.RoundOne}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Text="{Binding ControlSite.RoundTwo}" FontSize="12" TextAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Проверяем ответ сайта по HTTPS. Видео, вход в аккаунт и голосовой чат не проверяются." />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" Classes="secondary" TextWrapping="Wrap" />
+            <Border IsVisible="{Binding Recommended}" Background="{DynamicResource AccentMutedBrush}" BorderBrush="#64B778EF" BorderThickness="1" CornerRadius="16" Padding="14">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Recommendation}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button Grid.Column="1" Classes="primary" Command="{Binding ApplyBest}" IsEnabled="{Binding CanApply}" Content="Выбрать" ToolTip.Tip="Для смены выбора остановите сессию" />
+                </Grid>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding HasResults}">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="subtitle" Text="Результаты" />
+                    <Grid ColumnDefinitions="*,76,70,84,76">
+                        <TextBlock Text="Конфигурация" Classes="caption" />
+                        <TextBlock Grid.Column="1" Text="YouTube" Classes="caption" />
+                        <TextBlock Grid.Column="2" Text="Discord" Classes="caption" />
+                        <TextBlock Grid.Column="3" Text="Все цели" Classes="caption" />
+                        <TextBlock Grid.Column="4" Text="Медиана" Classes="caption" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="svc:ProbeScore">
+                                <Border Padding="0,9" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}">
+                                    <Grid ColumnDefinitions="*,76,70,84,76">
+                                        <StackPanel Margin="0,0,6,0">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                            <TextBlock Text="{Binding Date}" Classes="caption" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="signal" Text="{Binding YouTube.Short}" ToolTip.Tip="{Binding YouTube.Times}"
+                                                   Classes.good="{Binding YouTube.Good}" Classes.partial="{Binding YouTube.Partial}" Classes.failed="{Binding YouTube.Failed}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Classes="signal" Text="{Binding Discord.Short}" ToolTip.Tip="{Binding Discord.Times}"
+                                                   Classes.good="{Binding Discord.Good}" Classes.partial="{Binding Discord.Partial}" Classes.failed="{Binding Discord.Failed}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Rate}" Classes="accent" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Delay}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding Idle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="subtitle" Text="Отчёт Flowseal" />
+                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Последний TXT из Run Tests для выбора на главной. Отдельно от замеров ZapGui." />
+                    <Button Classes="secondary" Command="{Binding ReadReport}" Content="Прочитать последний отчёт" IsEnabled="{Binding !Missing}" />
+                    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding ReportText}" IsVisible="{Binding ShowReport}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -24,8 +24,8 @@
     <Grid RowDefinitions="44,*">
         <controls:WindowTitleBar />
         <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,6,14,14"
-              IsEnabled="{ReflectionBinding !Home.IsBusy}">
-            <controls:Sidebar />
+              IsEnabled="{ReflectionBinding !Home.BlockInput}">
+            <controls:Sidebar IsEnabled="{ReflectionBinding !Home.TestingNow}" />
             <Grid Grid.Column="1" RowDefinitions="*,Auto" Margin="30,16,16,14">
                 <TransitioningContentControl Content="{Binding Current}"
                                 HorizontalContentAlignment="Stretch"
@@ -45,6 +45,12 @@
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type vm:LogsViewModel}" x:DataType="vm:LogsViewModel">
                             <views:LogsView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:TestingViewModel}" x:DataType="vm:TestingViewModel">
+                            <views:TestingView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:StatisticsViewModel}" x:DataType="vm:StatisticsViewModel">
+                            <views:StatisticsView />
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type vm:SectionViewModel}" x:DataType="vm:SectionViewModel">
                             <Grid RowDefinitions="Auto,*">
@@ -71,7 +77,7 @@
                            Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             </Grid>
         </Grid>
-        <Border Grid.Row="1" IsVisible="{ReflectionBinding Home.IsBusy}"
+        <Border Grid.Row="1" IsVisible="{ReflectionBinding Home.BlockInput}"
                 Background="#7F06060B" />
         <Grid Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
               Margin="0,0,26,24" DataContext="{ReflectionBinding Home.Toast}">

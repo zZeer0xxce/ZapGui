@@ -13,8 +13,16 @@ public partial class MainWindow
     {
         if (_windowTray != null || Design.IsDesignMode || !OperatingSystem.IsWindows() ||
             DataContext is not MainWindowViewModel vm || vm.Home is not HomeViewModel home) return;
+        Closed += (_, _) => home.CloseLedger();
         try
         {
+            Closing += (_, args) =>
+            {
+                if (!home.TestingNow || args.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown) return;
+                args.Cancel = true;
+                ((TestingViewModel)vm.Testing).RequestCancel();
+                home.Toast.Show("Сначала завершим проверку", "После восстановления состояния закройте окно ещё раз.");
+            };
             _windowTray = new WindowTray(this, vm, home);
             Closed += (_, _) => _windowTray?.Dispose();
         }

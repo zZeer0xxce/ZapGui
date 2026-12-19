@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Threading;
@@ -9,11 +8,11 @@ using ZapGui.Desktop.Services;
 
 namespace ZapGui.Desktop.ViewModels;
 
-public sealed class HomeViewModel : SectionViewModel
+public sealed partial class HomeViewModel : SectionViewModel
 {
     private enum Phase { Off, Starting, Running, Stopping }
 
-    private readonly Stopwatch _session = new();
+    private readonly ActiveClock _session = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private Phase _phase;
     private SessionHost? _host;
@@ -63,12 +62,13 @@ public sealed class HomeViewModel : SectionViewModel
     public ICommand TogglePower { get; }
     public ICommand Restart { get; }
     public bool IsRunning => _phase == Phase.Running;
-    public bool IsBusy => _phase is Phase.Starting or Phase.Stopping;
-    public bool CanToggle => IsRunning || (CanSelect && Array.IndexOf(Configurations, Configuration) >= 0);
-    public bool CanSelect => _phase == Phase.Off && Installation.Connected && Installation.CanEdit && Installation.EngineFree;
+    public bool IsBusy => TestingNow || BlockInput;
+    public bool BlockInput => !TestingNow && _phase is Phase.Starting or Phase.Stopping;
+    public bool CanToggle => !TestingNow && (IsRunning || (CanSelect && Array.IndexOf(Configurations, Configuration) >= 0));
+    public bool CanSelect => !TestingNow && _phase == Phase.Off && Installation.Connected && Installation.CanEdit && Installation.EngineFree;
     public string ActionName => IsRunning ? "Остановить сессию" : "Запустить выбранную конфигурацию";
     public string SelectionHint => CanSelect ? "Выбрать конфигурацию" : "Сначала остановите текущую сессию";
-    public string Status => _phase switch
+    public string Status => TestingNow ? "Тестирование" : _phase switch
     {
         Phase.Starting => "Ожидание подтверждения и запуска…",
         Phase.Running => "Ядро запущено",
@@ -95,6 +95,7 @@ public sealed class HomeViewModel : SectionViewModel
         };
         ShowAchievements = showAchievements;
         Installation = installation;
+        LoadLedger();
         Installation.Updated += UpdateCatalog;
         Installation.ModeChanged += Refresh;
         TogglePower = ReactiveCommand.CreateFromTask(ToggleAsync);
@@ -104,7 +105,10 @@ public sealed class HomeViewModel : SectionViewModel
             if (IsRunning && _host?.Ended == true)
                 Finish("Ядро завершилось вне ZapGui. Проверьте состояние в настройках.");
             else
+            {
+                if (IsRunning) RecordTime();
                 RefreshTimes();
+            }
         };
     }
 
@@ -123,19 +127,20 @@ public sealed class HomeViewModel : SectionViewModel
 
     private async Task ToggleAsync()
     {
+        if (TestingNow) return;
         if (IsRunning) await StopAsync();
         else if (CanToggle) await StartAsync();
     }
 
     private async Task RestartAsync()
     {
-        if (!IsRunning) return;
+        if (TestingNow || !IsRunning) return;
         if (await StopAsync(true)) await StartAsync(true);
     }
 
     internal async Task<bool> SwitchAsync(string previous, string target)
     {
-        if (!IsRunning || Configuration != previous || target == previous ||
+        if (TestingNow || !IsRunning || Configuration != previous || target == previous ||
             Array.IndexOf(Configurations, target) < 0) return false;
         Log("switch");
         if (!await StopAsync(true)) return false;
@@ -171,6 +176,7 @@ public sealed class HomeViewModel : SectionViewModel
             await _host.StartAsync(root, config);
             _count++;
             _session.Restart();
+            BeginRecord(config);
             Change(Phase.Running);
             Log("running");
             _timer.Start();
@@ -222,6 +228,7 @@ public sealed class HomeViewModel : SectionViewModel
         _host?.Dispose();
         _host = null;
         _session.Stop();
+        RecordTime(done: true);
         if (_session.Elapsed > TimeSpan.Zero)
         {
             LastSession = Format(_session.Elapsed);
@@ -247,7 +254,7 @@ public sealed class HomeViewModel : SectionViewModel
         if (phase is Phase.Starting or Phase.Stopping) Toast.Hide();
         _phase = phase;
         _notice = notice;
-        Installation.SetLocked(phase != Phase.Off);
+        Installation.SetLocked(TestingNow || phase != Phase.Off);
         Refresh();
     }
 
@@ -255,6 +262,7 @@ public sealed class HomeViewModel : SectionViewModel
     {
         this.RaisePropertyChanged(nameof(IsRunning));
         this.RaisePropertyChanged(nameof(IsBusy));
+        this.RaisePropertyChanged(nameof(BlockInput));
         this.RaisePropertyChanged(nameof(CanToggle));
         this.RaisePropertyChanged(nameof(CanSelect));
         this.RaisePropertyChanged(nameof(Status));

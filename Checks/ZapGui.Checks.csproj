@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);ZAPGUI_FILTER_CHECKS</DefineConstants>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <Compile Include="../ZapGui.Desktop/Services/SessionLedger.cs" />
+    <Compile Include="../ZapGui.Desktop/Services/Activity.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/StatisticsViewModel.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/HomeViewModel.Storage.cs" />
+    <Compile Include="../ZapGui.Desktop/Services/ServiceOptions.cs" />
+    <Compile Include="../ZapGui.Desktop/Services/ProbeScore.cs" />
+    <Compile Include="../ZapGui.Desktop/Services/FlowsealReport.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/TestingViewModel.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/HomeViewModel.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/HomeViewModel.Testing.cs" />
+  </ItemGroup>
+</Project>

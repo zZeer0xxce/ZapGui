@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <ZapGuiParentTargets>$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)..'))</ZapGuiParentTargets>
+  </PropertyGroup>
+  <Import Project="$(ZapGuiParentTargets)" Condition="'$(ZapGuiParentTargets)' != ''" />
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'ZapGui.Desktop'">
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+  </ItemGroup>
+</Project>

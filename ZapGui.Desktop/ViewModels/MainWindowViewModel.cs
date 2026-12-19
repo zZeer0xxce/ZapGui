@@ -40,8 +40,8 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel()
     {
-        Testing = new("Тестирование", "Здесь можно будет сравнить конфигурации для текущей сети.", Navigate);
-        Statistics = new("Статистика", "Здесь появятся график активности и история сессий.", Navigate);
+
+
         Achievements = new("Достижения", "Здесь появятся профиль, уровень и коллекция наград.", Navigate);
         var journal = new LogsViewModel(Navigate);
         Logs = journal;
@@ -51,19 +51,35 @@ public sealed class MainWindowViewModel : ViewModelBase
 
         var home = new HomeViewModel(Navigate, Achievements.Open, installation);
         Home = home;
+        Statistics = new StatisticsViewModel(Navigate, home);
+        home.OpenStatistics = Statistics.Open;
         home.Log = journal.Add;
+        Testing = new TestingViewModel(Navigate, home);
         Configurations = new ConfigurationsViewModel(Navigate, home);
         _current = Home;
         Home.IsActive = true;
         ToggleSidebar = ReactiveCommand.Create(Toggle);
+        var date = System.DateTime.Today;
+        var calendarTimer = new Avalonia.Threading.DispatcherTimer { Interval = System.TimeSpan.FromMinutes(1) };
+        calendarTimer.Tick += (_, _) =>
+        {
+            if (date == System.DateTime.Today) return;
+            date = System.DateTime.Today;
+            home.UpdateDay();
+            if (Statistics.IsActive) ((StatisticsViewModel)Statistics).Refresh();
+        };
+        calendarTimer.Start();
         _ = installation.LoadAsync(null);
     }
 
     private void Navigate(SectionViewModel next)
     {
+        if (Home is HomeViewModel { TestingNow: true }) return;
+        if (next == Configurations || next == Testing) ((TestingViewModel)Testing).CheckProfile();
         if (Current == next)
             return;
 
+        if (next == Home) ((HomeViewModel)Home).UpdateDay();
         Current.IsActive = false;
         Current = next;
         Current.IsActive = true;

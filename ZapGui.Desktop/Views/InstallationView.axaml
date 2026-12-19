@@ -3,6 +3,42 @@
              xmlns:vm="using:ZapGui.Desktop.ViewModels"
              x:Class="ZapGui.Desktop.Views.InstallationView"
              x:DataType="vm:InstallationViewModel">
+    <UserControl.Styles>
+        <Style Selector="StackPanel.ports:disabled">
+            <Setter Property="Opacity" Value="0.52" />
+        </Style>
+        <Style Selector="Button.mode">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Tab" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12" Padding="6,10">
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.mode:pointerover /template/ Border#Tab, Button.mode:focus-visible /template/ Border#Tab">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Button.mode.active">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.mode.active /template/ Border#Tab">
+            <Setter Property="BorderBrush" Value="#64C084FC" />
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Offset="0" Color="#44A855F7" />
+                    <GradientStop Offset="1" Color="#0EA855F7" />
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+        <Style Selector="TextBox.profile /template/ Border, TextBox.profile:pointerover /template/ Border, TextBox.profile:focus /template/ Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Styles>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="20">
             <TextBlock Classes="title" Text="Настройки" />
@@ -17,6 +53,96 @@
                     </StackPanel>
                     <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
                 </StackPanel>
+            </Border>
+            <Border Classes="card-large" IsVisible="{Binding Connected}">
+                <Grid DataContext="{Binding Filters}">
+                <StackPanel x:DataType="vm:ServiceOptionsViewModel" Spacing="13">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="heading" Text="Фильтры Zapret" />
+                            <TextBlock Classes="caption" Text="Параметры service.bat" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="secondary" Content="Перечитать" Command="{Binding Reload}"
+                                IsEnabled="{Binding !Confirming}" ToolTip.Tip="Сбросить правки и загрузить значения из файлов" />
+                    </Grid>
+                    <StackPanel Spacing="10" IsEnabled="{Binding Editable}">
+                        <TextBlock Classes="subtitle" Text="Game Filter" />
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                            <Button Grid.Column="0" Classes="mode" Classes.active="{Binding GameOff}" Command="{Binding SelectGame}"
+                                    CommandParameter="disabled" Content="Выкл." FontSize="13" />
+                            <Button Grid.Column="1" Classes="mode" Classes.active="{Binding GameAll}" Command="{Binding SelectGame}"
+                                    CommandParameter="all" Content="TCP + UDP" FontSize="13" />
+                            <Button Grid.Column="2" Classes="mode" Classes.active="{Binding GameTcp}" Command="{Binding SelectGame}"
+                                    CommandParameter="tcp" Content="TCP" FontSize="13" />
+                            <Button Grid.Column="3" Classes="mode" Classes.active="{Binding GameUdp}" Command="{Binding SelectGame}"
+                                    CommandParameter="udp" Content="UDP" FontSize="13" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Classes="ports" IsEnabled="{Binding TcpActive}" Spacing="5">
+                                <TextBlock Text="Порты TCP" Classes="caption" />
+                                <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="#54B476F5" BorderThickness="1" CornerRadius="11">
+                                    <TextBox Classes="profile" Text="{Binding Tcp, Mode=TwoWay}" MaxLength="240" Height="38"
+                                             Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
+                                             CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты TCP" />
+                                </Border>
+                                <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadTcp}" Text="{Binding TcpError}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Classes="ports" IsEnabled="{Binding UdpActive}" Spacing="5">
+                                <TextBlock Text="Порты UDP" Classes="caption" />
+                                <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="#54B476F5" BorderThickness="1" CornerRadius="11">
+                                    <TextBox Classes="profile" Text="{Binding Udp, Mode=TwoWay}" MaxLength="240" Height="38"
+                                             Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
+                                             CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты UDP" />
+                                </Border>
+                                <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadUdp}" Text="{Binding UdpError}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Classes="caption" Text="{Binding GameHint}" TextWrapping="Wrap" />
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4" />
+                        <TextBlock Classes="subtitle" Text="IPSet Filter" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                            <Button Grid.Column="0" Classes="mode" Classes.active="{Binding Loaded}" Command="{Binding SelectIp}"
+                                    CommandParameter="loaded" Content="Список" FontSize="13" IsEnabled="{Binding HasList}" />
+                            <Button Grid.Column="1" Classes="mode" Classes.active="{Binding None}" Command="{Binding SelectIp}"
+                                    CommandParameter="none" Content="Отключён" FontSize="13" />
+                            <Button Grid.Column="2" Classes="mode" Classes.active="{Binding Any}" Command="{Binding SelectIp}"
+                                    CommandParameter="any" Content="Все IP" FontSize="13" />
+                        </Grid>
+                        <TextBlock Classes="secondary" Text="{Binding IpHint}" TextWrapping="Wrap" />
+                        <TextBlock Classes="caption" IsVisible="{Binding !HasList}" TextWrapping="Wrap" Text="Для режима «Список» обновите список IPSet через service.bat." />
+                        <StackPanel IsVisible="{Binding V2}" Spacing="10">
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4" />
+                            <TextBlock Classes="subtitle" Text="YouTube WS" />
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                            <Button Grid.Column="0" Classes="mode" Classes.active="{Binding WsOff}" Command="{Binding SelectWs}"
+                                    CommandParameter="disabled" Content="Выкл." FontSize="13" />
+                            <Button Grid.Column="1" Classes="mode" Classes.active="{Binding WsFake}" Command="{Binding SelectWs}"
+                                    CommandParameter="ws-fake" Content="ws-fake" FontSize="13" />
+                            <Button Grid.Column="2" Classes="mode" Classes.active="{Binding WsFirst}" Command="{Binding SelectWs}"
+                                    CommandParameter="ws-disorder" Content="ws-disorder" FontSize="13" />
+                            <Button Grid.Column="3" Classes="mode" Classes.active="{Binding WsSecond}" Command="{Binding SelectWs}"
+                                    CommandParameter="ws-disorder2" Content="ws-disorder2" FontSize="13" />
+                        </Grid>
+                        </StackPanel>
+                        <CheckBox IsChecked="{Binding Updates, Mode=TwoWay}" Content="Проверять обновления сборки Zapret" />
+                    </StackPanel>
+                    <TextBlock Classes="secondary" Text="{Binding Notice}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !Confirming}">
+                        <Button Classes="primary" Content="Применить" Command="{Binding Ask}" IsEnabled="{Binding CanApply}" />
+                        <Button Classes="secondary" Content="Вернуть предыдущие" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}" />
+                    </StackPanel>
+                    <Border Background="{DynamicResource AccentMutedBrush}" Padding="14" CornerRadius="14" IsVisible="{Binding Confirming}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="{Binding Changes}" Foreground="{DynamicResource AccentLightBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Confirmation}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Classes="secondary" Content="Отмена" Command="{Binding Cancel}" />
+                                <Button Classes="primary" Content="Подтвердить" Command="{Binding Confirm}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                </Grid>
             </Border>
             <Border Classes="card-large" IsVisible="{Binding TrayReady}">
                 <StackPanel Spacing="10">

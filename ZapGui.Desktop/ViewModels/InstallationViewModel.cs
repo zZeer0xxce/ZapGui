@@ -116,6 +116,7 @@ public sealed class InstallationViewModel : SectionViewModel
         : "Zapret не подключён";
     public string Message => _locked ? "Для смены папки остановите сессию." : _message;
     public string[] Names => _catalog?.Names ?? Array.Empty<string>();
+    public ServiceOptionsViewModel Filters { get; }
     public ICommand Rescan { get; }
     internal event Action? Updated;
     internal Action<string> Log { get; set; } = _ => { };
@@ -123,6 +124,7 @@ public sealed class InstallationViewModel : SectionViewModel
     internal InstallationViewModel(Action<SectionViewModel> navigate)
         : base("Настройки", "Папка Zapret", navigate)
     {
+        Filters = new ServiceOptionsViewModel(this);
         _poll.Tick += async (_, _) => await PollAsync();
         HideToTray = ReactiveCommand.Create(() => { if (TrayReady) HideRequested?.Invoke(); });
         Rescan = ReactiveCommand.CreateFromTask(() => LoadAsync(null));

@@ -270,10 +270,10 @@
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <LucideIcon Kind="Clock" Size="17" StrokeWidth="1.7"
                                         Foreground="{DynamicResource AccentLightBrush}" />
-                            <TextBlock Text="Текущая" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Text="Сегодня" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Classes="heading" FontSize="17" Text="{Binding Clock}" />
-                        <TextBlock Classes="caption" Text="Время сессии" />
+                        <TextBlock Classes="heading" FontSize="17" Text="{Binding TodayTime}" />
+                        <TextBlock Classes="caption" Text="За текущий день" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Classes="card" Padding="12,14">
@@ -284,7 +284,7 @@
                             <TextBlock Text="Всего" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock Classes="heading" FontSize="17" Text="{Binding Total}" />
-                        <TextBlock Classes="caption" Text="С открытия GUI" />
+                        <TextBlock Classes="caption" Text="{Binding StatisticsPeriod}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Classes="card" Padding="12,14">
@@ -292,10 +292,10 @@
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <LucideIcon Kind="RefreshCw" Size="17" StrokeWidth="1.7"
                                         Foreground="{DynamicResource AccentLightBrush}" />
-                            <TextBlock Text="Запуски" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Text="Серия дней" Classes="secondary" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Classes="heading" FontSize="17" Text="{Binding Sessions}" />
-                        <TextBlock Classes="caption" Text="С открытия GUI" />
+                        <TextBlock Classes="heading" FontSize="17" Text="{Binding StreakText}" />
+                        <TextBlock Classes="caption" Text="{Binding BestText}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="3" Classes="card" Padding="12,14">
@@ -311,16 +311,16 @@
                 </Border>
             </Grid>
 
-            <Button Grid.Row="3" IsVisible="{Binding Installation.ShowControls}" Classes="goal" Command="{Binding ShowAchievements}"
-                    AutomationProperties.Name="Открыть достижения">
+            <Button Grid.Row="3" IsVisible="{Binding Installation.ShowControls}" Classes="goal" Command="{Binding OpenStatistics}"
+                    AutomationProperties.Name="Открыть статистику">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                     <Border Width="42" Height="42" CornerRadius="13" Background="{DynamicResource AccentMutedBrush}">
-                        <LucideIcon Kind="Trophy" Size="22" StrokeWidth="1.7" Foreground="{DynamicResource AccentLightBrush}"
+                        <LucideIcon Kind="ChartNoAxesColumn" Size="22" StrokeWidth="1.7" Foreground="{DynamicResource AccentLightBrush}"
                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1" Spacing="9" VerticalAlignment="Center">
-                        <TextBlock Classes="subtitle" Text="Достижения" />
-                        <TextBlock Classes="caption" Text="Прогресс появится после подключения статистики" TextWrapping="Wrap" />
+                        <TextBlock Classes="subtitle" Text="Статистика" />
+                        <TextBlock Classes="caption" Text="Активность, конфигурации и история сессий" TextWrapping="Wrap" />
                     </StackPanel>
                     <LucideIcon Grid.Column="2" Kind="ChevronRight" Size="18" VerticalAlignment="Center"
                                 Foreground="{DynamicResource TextSecondaryBrush}" />

@@ -155,7 +155,7 @@ public sealed class ConfigurationsViewModel : SectionViewModel
         : "По вашему запросу ничего не найдено.";
     public string Hint => Installation.ObservationOnly ? Installation.ProcessStatus
         : _home.IsRunning ? "Переключение завершит текущую сессию после подтверждения."
-        : "Выбор синхронизирован с главной. Результаты появятся после подключения тестирования.";
+        : "Выбор синхронизирован с главной. Задержка — медиана времени ответа HTTPS.";
     public ICommand Filter { get; }
     public string FilterText => _onlyFavorites ? "★ Избранное" : "☆ Избранное";
     public bool NoQuery => _query.Length == 0;
@@ -176,6 +176,10 @@ public sealed class ConfigurationsViewModel : SectionViewModel
         _home = home;
         SaveName = ReactiveCommand.Create(() => Rename(Draft));
         ResetName = ReactiveCommand.Create(() => Rename(""));
+        home.ScoresChanged += () =>
+        {
+            foreach (var row in _all) row.Refresh();
+        };
         home.HistoryChanged += () =>
         {
             this.RaisePropertyChanged(nameof(Usage));
@@ -289,6 +293,9 @@ public sealed class ConfigurationRow : ViewModelBase
     private readonly HomeViewModel _home;
     public string Name { get; }
     public string Label => _home.Profiles.Label(Name);
+    public string Rate => _home.ScoreFor(Name)?.Rate ?? "—";
+    public string Delay => _home.ScoreFor(Name)?.Delay ?? "—";
+    public string Measured => _home.ScoreFor(Name)?.Date ?? "Нет измерений в этом профиле";
     public bool HasAlias => Label != Name;
     public bool Favorite { get; private set; }
     public bool CanStar { get; }
@@ -340,6 +347,9 @@ public sealed class ConfigurationRow : ViewModelBase
     {
         this.RaisePropertyChanged(nameof(Label));
         this.RaisePropertyChanged(nameof(HasAlias));
+        this.RaisePropertyChanged(nameof(Rate));
+        this.RaisePropertyChanged(nameof(Delay));
+        this.RaisePropertyChanged(nameof(Measured));
         this.RaisePropertyChanged(nameof(Selected));
         this.RaisePropertyChanged(nameof(Active));
         this.RaisePropertyChanged(nameof(CanSelect));
