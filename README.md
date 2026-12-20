@@ -71,4 +71,6 @@ Windows x64 · .NET 10 SDK · Avalonia · SQLite
 | `.\Checks\check.cmd` | Сборка Release и автоматические проверки |
 | `.\Checks\package.cmd` | Проверки, автономная сборка win-x64, ZIP и SHA-256 |
 
+[MIT License](LICENSE.txt)
+
 ZapGui — независимый графический интерфейс. Сборку Zapret поддерживает [Flowseal](https://github.com/Flowseal/zapret-discord-youtube).

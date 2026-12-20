@@ -1,0 +1,14 @@
+Zapret
+Copyright (c) 2016-2026 bol-van
+https://github.com/bol-van/zapret
+
+Zapret Discord YouTube
+Copyright (c) 2024-2026 Flowseal
+https://github.com/Flowseal/zapret-discord-youtube
+
+ZapGui is an independent graphical user interface.
+Zapret and its components are distributed separately
+and are subject to their respective licenses.
+
+ZapGui is not officially affiliated with or endorsed
+by bol-van or Flowseal.
