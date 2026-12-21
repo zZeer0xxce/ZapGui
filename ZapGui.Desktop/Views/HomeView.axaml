@@ -52,18 +52,18 @@
             <Setter Property="BorderBrush" Value="#484654" />
         </Style>
         <Style Selector="Button.power.running /template/ Border#Disc">
-            <Setter Property="Background" Value="#2C1844" />
-            <Setter Property="BorderBrush" Value="#CE9BFF" />
+            <Setter Property="Background" Value="{DynamicResource VoidBrush2C1844}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VoidBrushCE9BFF}" />
         </Style>
         <Style Selector="Button.power:pointerover /template/ Border#Disc, Button.power:focus-visible /template/ Border#Disc">
-            <Setter Property="Background" Value="#362051" />
-            <Setter Property="BorderBrush" Value="#DFBFFF" />
+            <Setter Property="Background" Value="{DynamicResource VoidBrush362051}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VoidBrushDFBFFF}" />
         </Style>
         <Style Selector="Button.power:pressed /template/ Border#Disc">
-            <Setter Property="Background" Value="#4D286B" />
+            <Setter Property="Background" Value="{DynamicResource VoidBrush4D286B}" />
         </Style>
         <Style Selector="Button.power.running, Button.power:pointerover, Button.power:focus-visible">
-            <Setter Property="Foreground" Value="#EACFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource VoidBrushEACFFF}" />
         </Style>
         <Style Selector="Button.goal">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -148,8 +148,8 @@
                             BorderBrush="{DynamicResource BorderBrush}" />
                     <Border Classes="halo" Classes.running="{Binding IsRunning}" Classes.busy="{Binding IsBusy}"
                             Width="182" Height="182" CornerRadius="100" BorderThickness="1"
-                            BorderBrush="#98C084FC" Background="#349933E8"
-                            BoxShadow="0 0 44 4 #804F1399, 0 0 16 1 #8AA855F7" />
+                            BorderBrush="{DynamicResource VoidBrush98C084FC}" Background="{DynamicResource VoidBrush349933E8}"
+                            BoxShadow="{DynamicResource VoidHalo}" />
                     <Button Classes="power" Classes.running="{Binding IsRunning}"
                             IsEnabled="{Binding CanToggle}" Command="{Binding TogglePower}"
                             AutomationProperties.Name="{Binding ActionName}" ToolTip.Tip="{Binding ActionName}">
@@ -207,7 +207,7 @@
                                                 </Border>
                                                 <Border Name="Selection" CornerRadius="9" BorderThickness="1"
                                                         Background="{DynamicResource AccentMutedBrush}"
-                                                        BorderBrush="#45C084FC" IsHitTestVisible="False" />
+                                                        BorderBrush="{DynamicResource VoidBrush45C084FC}" IsHitTestVisible="False" />
                                                 <Grid ColumnDefinitions="*,20" Margin="11,0,9,0" IsHitTestVisible="False">
                                                     <ContentPresenter Name="PART_ContentPresenter"
                                                                       Content="{TemplateBinding Content}"

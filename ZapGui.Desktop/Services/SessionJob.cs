@@ -42,6 +42,12 @@ internal sealed class SessionJob : IDisposable
 
     private readonly SafeFileHandle _job = CreateJobObjectW(IntPtr.Zero, IntPtr.Zero);
 
+    private readonly OutputWriter _output;
+    private Process? _shell;
+    private ConsoleFreeBatch? _batch;
+
+    internal SessionJob(OutputWriter output) => _output = output;
+
     public void Launch(BuildCatalog build, string name)
     {
         BuildFiles.Verify(build, name);
@@ -49,21 +55,33 @@ internal sealed class SessionJob : IDisposable
         if (_job.IsInvalid || !SetInformationJobObject(_job, 9, ref limits, Marshal.SizeOf<ExtendedLimits>()))
             throw new Win32Exception(Marshal.GetLastWin32Error());
 
-        using var shell = Process.Start(new ProcessStartInfo
+        _batch = new ConsoleFreeBatch(build, name);
+        var shell = _shell = Process.Start(new ProcessStartInfo
         {
             FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe"),
             WorkingDirectory = build.Root,
             UseShellExecute = false,
             Arguments = "/d /q /v:off",
             RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8,
             CreateNoWindow = true
         }) ?? throw new InvalidOperationException();
 
+        shell.OutputDataReceived += (_, e) => _output.Write(e.Data);
+        shell.ErrorDataReceived += (_, e) =>
+        {
+            if (!string.IsNullOrWhiteSpace(e.Data)) _output.Write("[stderr] " + e.Data);
+        };
+        shell.BeginOutputReadLine();
+        shell.BeginErrorReadLine();
         using var input = shell.StandardInput;
         if (!AssignProcessToJobObject(_job, shell.SafeHandle))
             throw new Win32Exception(Marshal.GetLastWin32Error());
-        input.WriteLine($"call \".\\{name}.bat\"");
-        input.WriteLine("exit");
+        input.WriteLine($"call \".\\{_batch.FileName}\"");
+
     }
 
     public Process? FindEngine(BuildCatalog build)
@@ -95,5 +113,15 @@ internal sealed class SessionJob : IDisposable
         }
     }
 
-    public void Dispose() => _job.Dispose();
+    public void Dispose()
+    {
+        _job.Dispose();
+        try { _shell?.WaitForExit(1200); }
+        catch (InvalidOperationException) { }
+        finally
+        {
+            _shell?.Dispose();
+            _batch?.Dispose();
+        }
+    }
 }

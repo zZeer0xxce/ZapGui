@@ -20,6 +20,7 @@ internal sealed class ConfirmationApp : Application
     {
         RequestedThemeVariant = ThemeVariant.Dark;
         Styles.Add(new FluentTheme());
+        AccentPalette.Load();
     }
 
     public override void OnFrameworkInitializationCompleted()

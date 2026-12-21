@@ -23,17 +23,34 @@
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="Button.mode.active /template/ Border#Tab">
-            <Setter Property="BorderBrush" Value="#64C084FC" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VoidBrush64C084FC}" />
             <Setter Property="Background">
                 <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                    <GradientStop Offset="0" Color="#44A855F7" />
-                    <GradientStop Offset="1" Color="#0EA855F7" />
+                    <GradientStop Offset="0" Color="{DynamicResource VoidColor44A855F7}" />
+                    <GradientStop Offset="1" Color="{DynamicResource VoidColor0EA855F7}" />
                 </LinearGradientBrush>
             </Setter>
         </Style>
         <Style Selector="TextBox.profile /template/ Border, TextBox.profile:pointerover /template/ Border, TextBox.profile:focus /template/ Border">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.rankBadge">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="RankFrame" CornerRadius="16" Background="#66120E1A"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.rankBadge:pointerover /template/ Border#RankFrame, Button.rankBadge:focus-visible /template/ Border#RankFrame">
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentLightBrush}" />
+        </Style>
+        <Style Selector="Button.rankBadge:pressed /template/ Border#RankFrame">
+            <Setter Property="Opacity" Value="0.74" />
         </Style>
     </UserControl.Styles>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -43,10 +60,10 @@
                 <Button Grid.Column="1" Classes="secondary" Content="Изменить профиль" Command="{Binding Edit}"
                         IsVisible="{Binding !Editing}" IsEnabled="{Binding Ready}" />
             </Grid>
-            <Border BorderBrush="#584473" BorderThickness="1" CornerRadius="20" Padding="20">
+            <Border BorderBrush="{DynamicResource VoidBrush584473}" BorderThickness="1" CornerRadius="20" Padding="20">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,70%">
-                        <GradientStop Offset="0" Color="#302043" />
+                        <GradientStop Offset="0" Color="{DynamicResource VoidColor302043}" />
                         <GradientStop Offset="0.7" Color="#191720" />
                         <GradientStop Offset="1" Color="#17161D" />
                     </LinearGradientBrush>
@@ -62,9 +79,11 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                             <TextBlock Classes="subtitle" Text="{Binding LevelText}" VerticalAlignment="Center" />
-                            <Border Width="54" Height="54" CornerRadius="16" Background="#66120E1A" BorderBrush="{Binding RankTint}" BorderThickness="1" ToolTip.Tip="Ранг профиля">
+                            <Button Classes="rankBadge" Width="54" Height="54" Cursor="Hand"
+                                    AutomationProperties.Name="Показать ранги профиля" ToolTip.Tip="Все ранги и прогресс"
+                                    Click="ShowRanks" BorderBrush="{Binding RankTint}">
                                 <TextBlock FontSize="24" FontWeight="Bold" Foreground="{Binding RankTint}" Text="{Binding Rank}" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                            </Border>
+                            </Button>
                         </StackPanel>
                     </Grid>
                     <StackPanel Spacing="8">
@@ -75,8 +94,8 @@
                         <ProgressBar Maximum="100" Value="{Binding Percent,Mode=OneWay}" Height="8" Background="#36303F">
                             <ProgressBar.Foreground>
                                 <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                                    <GradientStop Offset="0" Color="#9745E4" />
-                                    <GradientStop Offset="1" Color="#DEB0FF" />
+                                    <GradientStop Offset="0" Color="{DynamicResource VoidColor9745E4}" />
+                                    <GradientStop Offset="1" Color="{DynamicResource VoidColorDEB0FF}" />
                                 </LinearGradientBrush>
                             </ProgressBar.Foreground>
                         </ProgressBar>
@@ -84,7 +103,7 @@
                     </StackPanel>
                     <StackPanel Spacing="10" IsVisible="{Binding Editing}">
                         <TextBlock Classes="caption" Text="Никнейм" />
-                        <Border BorderBrush="#71598A" BorderThickness="1" CornerRadius="11" Background="{DynamicResource BackgroundBrush}">
+                        <Border BorderBrush="{DynamicResource VoidBrush71598A}" BorderThickness="1" CornerRadius="11" Background="{DynamicResource BackgroundBrush}">
                             <TextBox Classes="profile" MaxLength="24" Text="{Binding DraftName,Mode=TwoWay}" Padding="12,9" AutomationProperties.Name="Никнейм" />
                         </Border>
                         <Grid ColumnDefinitions="*,2*" ColumnSpacing="16">
@@ -118,10 +137,11 @@
                 <TextBlock Classes="subtitle" Text="Коллекция" />
                 <TextBlock Grid.Column="1" Classes="secondary" Text="{Binding Count}" />
             </Grid>
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="5">
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="5">
                 <Button Classes="mode" Classes.active="{Binding All}" Content="Все" Command="{Binding Filter}" CommandParameter="all" />
                 <Button Grid.Column="1" Classes="mode" Classes.active="{Binding Won}" Content="Полученные" Command="{Binding Filter}" CommandParameter="won" />
                 <Button Grid.Column="2" Classes="mode" Classes.active="{Binding Locked}" Content="Закрытые" Command="{Binding Filter}" CommandParameter="locked" />
+                <Button Grid.Column="3" Classes="mode" Classes.active="{Binding Secrets}" Content="Секретные" Command="{Binding Filter}" CommandParameter="secrets" />
             </Grid>
             <TextBlock IsVisible="{Binding NoItems}" Classes="secondary" Text="Здесь пока нет достижений." HorizontalAlignment="Center" />
             <ItemsControl ItemsSource="{Binding Items}" Margin="-4,0">

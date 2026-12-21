@@ -13,6 +13,17 @@ public partial class MainWindow
     {
         if (_windowTray != null || Design.IsDesignMode || !OperatingSystem.IsWindows() ||
             DataContext is not MainWindowViewModel vm || vm.Home is not HomeViewModel home) return;
+        AccentPalette.Load();
+        DesktopInstance.Listen(this, () =>
+        {
+            if (_windowTray != null) _windowTray.Show();
+            else
+            {
+                if (!IsVisible) Show();
+                if (WindowState == Avalonia.Controls.WindowState.Minimized) WindowState = Avalonia.Controls.WindowState.Normal;
+                Activate();
+            }
+        });
         Closed += (_, _) => home.CloseLedger();
         try
         {

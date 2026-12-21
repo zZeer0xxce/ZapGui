@@ -12,6 +12,9 @@ internal sealed class Program
     {
         if (args.Length > 0 && args[0] == "--zapgui-session")
             return SessionHost.Run(args);
+        if (!OperatingSystem.IsWindows()) return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        using var instance = new DesktopInstance();
+        if (!instance.IsFirst) return 0;
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

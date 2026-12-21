@@ -24,7 +24,24 @@ internal sealed record AwardState(Goal[] Goals, Dictionary<string,long> Won, lon
     }
     internal int Level => LevelFor(Total);
     internal long Progress => Total - (Level-1L)*(100+5L*(Level-2));
-    internal int Rank => Level switch { <10=>0,<20=>1,<35=>2,<50=>3,<70=>4,<100=>5,_=>6 };
+    private static readonly int[] RankStarts = [1, 10, 20, 35, 50, 70, 100];
+    internal static int RankStart(int index) => RankStarts[index];
+    internal static long RankThreshold(int index)
+    {
+        long xp = 0;
+        for (int level = 1; level < RankStart(index); level++) xp += Cost(level);
+        return xp;
+    }
+    internal int Rank
+    {
+        get
+        {
+            int level = Level;
+            for (int i = RankStarts.Length - 1; i > 0; i--)
+                if (level >= RankStarts[i]) return i;
+            return 0;
+        }
+    }
     internal static Goal[] Evaluate(List<SessionRow> rows, bool tested, DateOnly today)
     {
         var days = new Dictionary<DateOnly,long>();
@@ -37,6 +54,40 @@ internal sealed record AwardState(Goal[] Goals, Dictionary<string,long> Won, lon
         var configs = rows.Select(r=>r.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count();
         Goal Hours(string name,int h,int tier) => new("hours"+h,name,$"Накопить {h} ч работы",tier,elapsed,h*3600000L);
         Goal Chain(string name,int d,int tier) => new("days"+d,name,$"Быть активным {d} дней подряд",tier,streak,d);
+        const long minute = 60_000L;
+        const long hour = 60 * minute;
+        var active = days.Where(x => x.Key <= today && x.Value >= 30 * minute).Select(x => x.Key).ToHashSet();
+        var weeks = active.GroupBy(d => d.DayNumber / 7);
+        var workdays = weeks.Select(w => w.Count(d => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))).DefaultIfEmpty().Max();
+        var weekends = active.Count(d => d.DayOfWeek == DayOfWeek.Sunday && active.Contains(d.AddDays(-1)));
+        var perConfig = rows.GroupBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.Sum(r => r.Duration)).ToArray();
+        var mornings = new HashSet<DateOnly>();
+        var evenings = new HashSet<DateOnly>();
+        bool mirror = false, friday = false, afterDark = false;
+        foreach (var row in rows)
+        {
+            if (row.Duration < 10 * minute) continue;
+            var at = DateTimeOffset.FromUnixTimeMilliseconds(row.Start).LocalDateTime;
+            var date = DateOnly.FromDateTime(at);
+            if (date > today) continue;
+            if (at.Hour is >= 5 and < 9) mornings.Add(date);
+            if (at.Hour is >= 18 and < 23) evenings.Add(date);
+            mirror |= at.Hour == at.Minute;
+            friday |= at.Day == 13 && at.DayOfWeek == DayOfWeek.Friday;
+            afterDark |= at.Hour is >= 1 and < 5 && row.Duration >= hour;
+        }
+        var monthly = active.GroupBy(d => (d.Year,d.Month)).Select(g=>g.Count()).DefaultIfEmpty().Max();
+        var sameDayConfigs = new Dictionary<DateOnly,HashSet<string>>();
+        foreach (var row in rows)
+            foreach (var part in row.Days)
+            {
+                if (part.Value < 10 * minute || part.Key > today) continue;
+                if (!sameDayConfigs.TryGetValue(part.Key, out var set))
+                    sameDayConfigs[part.Key] = set = new(StringComparer.OrdinalIgnoreCase);
+                set.Add(row.Name);
+            }
+        var variety = sameDayConfigs.Values.Select(x => x.Count).DefaultIfEmpty().Max();
         return [
             new("start","Первый импульс","Запустить первую сессию",0,rows.Count,1),
             Hours("Начало пути",1,0), Hours("На связи",10,1), Hours("Суточная норма",24,1),
@@ -46,7 +97,23 @@ internal sealed record AwardState(Goal[] Goals, Dictionary<string,long> Won, lon
             Chain("Привычка",7,2), Chain("Постоянство",30,3), Chain("Непрерывная серия",100,4),
             new("year","Старожил","Год с первой сессии",5,Math.Max(0,today.DayNumber-first.DayNumber),first.AddYears(1).DayNumber-first.DayNumber),
             new("midnight","На стыке дней","Провести одну сессию в двух календарных днях",2,rows.Any(r=>r.Days.Count>1)?1:0,1,true),
-            new("marathon","Марафон","Накопить 8 часов в одной сессии",3,rows.Count==0?0:rows.Max(r=>r.Duration),28800000,true)
+            new("marathon","Марафон","Накопить 8 часов в одной сессии",3,rows.Count==0?0:rows.Max(r=>r.Duration),28800000,true),
+            new("ten_runs","Разминка","Провести 10 сессий по 30 минут или дольше",1,rows.Count(r=>r.Duration >= 30*minute),10),
+            new("long_runs","Дальняя дистанция","Провести 5 сессий по 2 часа или дольше",2,rows.Count(r=>r.Duration >= 2*hour),5),
+            new("anchor","Верный выбор","Накопить 50 ч на одной конфигурации",2,perConfig.DefaultIfEmpty().Max()/hour,50),
+            new("trio","Трио","Накопить по часу на 3 разных конфигурациях",2,perConfig.Count(x=>x>=hour),3),
+            new("morning","Жаворонок","В 3 разных дня начать сессию с 05:00 до 09:00 и провести в ней 10 минут",1,mornings.Count,3),
+            new("evening","Вечерний эфир","В 5 разных дней начать сессию с 18:00 до 23:00 и провести в ней 10 минут",1,evenings.Count,5),
+            new("weekday_set","Семь нот","Набрать по 30 минут в каждый день недели. Можно в разные недели",2,active.Select(d=>d.DayOfWeek).Distinct().Count(),7),
+            new("workweek","Пятидневка","С понедельника по пятницу одной недели набрать по 30 минут в день",2,workdays,5),
+            new("weekends","Выходные на связи","Три раза набрать по 30 минут в субботу и следующее воскресенье",2,weekends,3),
+            new("month_grid","Плотный график","Набрать по 30 минут за 20 разных дней одного месяца",3,monthly,20),
+            new("seasons","Времена года","Набрать по 30 минут за день в каждом из четырёх сезонов",4,active.Select(d=>d.Month%12/3).Distinct().Count(),4),
+            new("clockwork","По расписанию","Набрать по 2 часа за 10 разных дней",2,days.Count(x=>x.Key<=today && x.Value>=2*hour),10),
+            new("mirror","Зеркальное время","Начать сессию, когда часы и минуты совпадают, и провести в ней 10 минут",2,mirror?1:0,1,true),
+            new("lucky13","Счастливое число","В пятницу, 13-го, начать сессию длительностью от 10 минут",3,friday?1:0,1,true),
+            new("owl","Полуночник","Начать сессию с 01:00 до 05:00 и провести в ней час",2,afterDark?1:0,1,true),
+            new("tour","Турне","За один день провести по сессии от 10 минут на 3 разных конфигурациях",2,variety,3,true)
         ];
     }
 }

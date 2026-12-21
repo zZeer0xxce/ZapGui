@@ -23,11 +23,11 @@
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="Button.mode.active /template/ Border#Tab">
-            <Setter Property="BorderBrush" Value="#64C084FC" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VoidBrush64C084FC}" />
             <Setter Property="Background">
                 <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                    <GradientStop Offset="0" Color="#44A855F7" />
-                    <GradientStop Offset="1" Color="#0EA855F7" />
+                    <GradientStop Offset="0" Color="{DynamicResource VoidColor44A855F7}" />
+                    <GradientStop Offset="1" Color="{DynamicResource VoidColor0EA855F7}" />
                 </LinearGradientBrush>
             </Setter>
         </Style>
@@ -42,7 +42,7 @@
             </Setter>
         </Style>
         <Style Selector="Border.plot:pointerover">
-            <Setter Property="Background" Value="#16C084FC" />
+            <Setter Property="Background" Value="{DynamicResource VoidBrush16C084FC}" />
         </Style>
         <Style Selector="Border.panel">
             <Setter Property="Padding" Value="18" />
@@ -120,8 +120,8 @@
                                             <Border Height="{Binding Size}" MaxWidth="44" Margin="2,0" VerticalAlignment="Bottom" CornerRadius="5,5,1,1">
                                                 <Border.Background>
                                                     <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
-                                                        <GradientStop Offset="0" Color="#DAA5FF" />
-                                                        <GradientStop Offset="1" Color="#7434B7" />
+                                                        <GradientStop Offset="0" Color="{DynamicResource VoidColorDAA5FF}" />
+                                                        <GradientStop Offset="1" Color="{DynamicResource VoidColor7434B7}" />
                                                     </LinearGradientBrush>
                                                 </Border.Background>
                                             </Border>
@@ -243,7 +243,7 @@
                 <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,230">
                         <TextBlock Classes="subtitle" Text="История сессий" VerticalAlignment="Center" />
-                        <Border Grid.Column="1" BorderBrush="#59476A" BorderThickness="1" CornerRadius="12" Background="{DynamicResource BackgroundBrush}">
+                        <Border Grid.Column="1" BorderBrush="{DynamicResource VoidBrush59476A}" BorderThickness="1" CornerRadius="12" Background="{DynamicResource BackgroundBrush}">
                             <Grid>
                                 <TextBox Classes="profile" Text="{Binding Search,Mode=TwoWay}" AutomationProperties.Name="Поиск конфигурации" Padding="10,7" />
                                 <TextBlock Classes="secondary" IsHitTestVisible="False" IsVisible="{Binding NoSearch}" Margin="12,0" VerticalAlignment="Center" Text="Поиск конфигурации" />

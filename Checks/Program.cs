@@ -223,7 +223,7 @@ try
 {
     var location = Path.Combine(awardDir,"profile.db");
     var store = new SessionLedger(location);
-    var now = DateTimeOffset.UtcNow;
+    var now = new DateTimeOffset(new DateTime(2026, 6, 8, 12, 35, 0, DateTimeKind.Local));
     var active = DateOnly.FromDateTime(now.LocalDateTime);
     var initial = store.ReadIdentity();
     Check(initial.Name=="Void" && initial.Visible,"default identity");
@@ -245,7 +245,41 @@ try
     for (var n=1;n<7;n++) fixture.Add(new SessionRow("b"+n,"config"+n,now.ToUnixTimeMilliseconds(),now.ToUnixTimeMilliseconds(),1000,true,new() { [active.AddDays(-n)]=1000 }));
     var extra = store.Award(fixture,false,now);
     Check(extra.Won.ContainsKey("days7") && extra.Won.ContainsKey("configs"),"chain and configurations");
-    Check(extra.Goals.Length==16 && extra.Goals.Count(x=>x.Secret)==2,"collection size");
+    Check(extra.Goals.Length==32 && extra.Goals.Count(x=>x.Secret)==6,"collection size");
+    Check(extra.Goals.Select(g=>g.Id).Distinct().Count()==32,"unique reward keys");
+    SessionRow Sample(int offset,int h,int m,int minutes,string config="Main")
+    {
+        var local = new DateTimeOffset(new DateTime(2026,6,8,h,m,0,DateTimeKind.Local).AddDays(offset));
+        var startMs = local.ToUnixTimeMilliseconds();
+        var ms = minutes * 60_000L;
+        var parts = new Dictionary<DateOnly,long>();
+        ActivityDays.Add(parts,startMs+ms,ms);
+        return new SessionRow(Guid.NewGuid().ToString(),config,startMs,startMs+ms,ms,true,parts);
+    }
+    bool Unlocked(string id,params SessionRow[] sessions)
+    {
+        var goal = AwardState.Evaluate(sessions.ToList(),false,new DateOnly(2026,12,31)).Single(g=>g.Id==id);
+        return goal.Value>=goal.Target;
+    }
+    Check(!Unlocked("mirror",Sample(0,11,11,9)) && Unlocked("mirror",Sample(0,11,11,10)),"mirror duration");
+    Check(Unlocked("lucky13",Sample(-87,12,35,10)) && !Unlocked("lucky13",Sample(5,12,35,10)),"Friday 13 March");
+    Check(!Unlocked("owl",Sample(0,1,30,59)) && Unlocked("owl",Sample(0,1,30,60)) && !Unlocked("owl",Sample(0,5,0,60)),"night window");
+    Check(!Unlocked("tour",Sample(0,10,0,10),Sample(0,11,0,10,"main"),Sample(0,12,0,10,"Alt")),"configuration case");
+    Check(Unlocked("tour",Sample(0,10,0,10),Sample(0,11,0,10,"ALT1"),Sample(0,12,0,10,"ALT2")),"three configurations");
+    Check(!Unlocked("morning",Sample(0,5,0,10),Sample(0,6,0,10),Sample(1,8,59,10)),"unique dates");
+    Check(Unlocked("morning",Sample(0,5,0,10),Sample(1,6,0,10),Sample(2,8,59,10)),"morning window");
+    var weekRows = Enumerable.Range(0,7).Select(i=>Sample(i,13,0,30)).ToArray();
+    Check(Unlocked("weekday_set",weekRows) && Unlocked("workweek",weekRows),"all weekdays");
+    Check(!Unlocked("workweek",weekRows.Take(4).Append(Sample(11,13,0,30)).ToArray()),"separate weeks");
+    Check(Unlocked("weekends",new[]{5,6,12,13,19,20}.Select(i=>Sample(i,13,0,30)).ToArray()),"three weekends");
+    Check(Unlocked("seasons",new[]{0,95,185,-90}.Select(i=>Sample(i,13,0,30)).ToArray()),"four seasons");
+    var busyMonth = Enumerable.Range(0,20).Select(i=>Sample(i,12,35,180)).ToList();
+    var grant = store.Award(busyMonth,false,now.AddDays(21));
+    Check(new[]{"month_grid","anchor","ten_runs","long_runs","clockwork"}.All(grant.Won.ContainsKey),"monthly awards");
+    var repeated = store.Award(busyMonth,false,now.AddDays(21));
+    Check(repeated.Added.Length==0 && repeated.Total==grant.Total,"retroactive awards only once");
+    Check(Unlocked("trio",Sample(0,8,0,60),Sample(1,8,0,60,"ALT1"),Sample(2,8,0,60,"ALT2")),"three hours by profile");
+    Check(Unlocked("evening",Enumerable.Range(0,5).Select(i=>Sample(i,18,0,10)).ToArray()),"five evenings");
 }
 finally { Directory.Delete(awardDir,true); }
 var (awardHome,awardTest)=Setup();
@@ -256,6 +290,9 @@ Check(collection.Items.All(m=>!m.Earned),"quick does not earn full test");
 Run(awardTest,"full");
 collection.Filter.Execute("won");
 Check(collection.Items.Length==1 && collection.Items[0].Name=="Испытатель","full test earns only test reward");
+collection.Filter.Execute("secrets");
+Check(collection.Items.Length==6 && collection.Items.All(m=>m.Secret && !m.Earned),"secret filter");
+collection.Filter.Execute("won");
 collection.Edit.Execute(null);
 collection.DraftName=" ";
 collection.Save.Execute(null);

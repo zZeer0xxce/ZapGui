@@ -1,7 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:extra="using:ZapGui.Desktop.Controls"
              xmlns:vm="using:ZapGui.Desktop.ViewModels"
-             x:Class="ZapGui.Desktop.Views.InstallationView"
+             x:Class="ZapGui.Desktop.Views.InstallationView" Loaded="SettingsLoaded"
              x:DataType="vm:InstallationViewModel">
     <UserControl.Styles>
         <Style Selector="StackPanel.ports:disabled">
@@ -26,11 +27,11 @@
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="Button.mode.active /template/ Border#Tab">
-            <Setter Property="BorderBrush" Value="#64C084FC" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VoidBrush64C084FC}" />
             <Setter Property="Background">
                 <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                    <GradientStop Offset="0" Color="#44A855F7" />
-                    <GradientStop Offset="1" Color="#0EA855F7" />
+                    <GradientStop Offset="0" Color="{DynamicResource VoidColor44A855F7}" />
+                    <GradientStop Offset="1" Color="{DynamicResource VoidColor0EA855F7}" />
                 </LinearGradientBrush>
             </Setter>
         </Style>
@@ -39,174 +40,218 @@
             <Setter Property="BorderThickness" Value="0" />
         </Style>
     </UserControl.Styles>
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="20">
-            <TextBlock Classes="title" Text="Настройки" />
-            <Border Classes="card-large">
-                <StackPanel Spacing="14">
-                    <TextBlock Classes="heading" Text="Сборка Zapret" />
-                    <TextBlock Classes="accent" Text="{Binding Summary}" />
-                    <TextBlock Classes="body" Text="{Binding Folder}" TextWrapping="Wrap" />
-                    <StackPanel Orientation="Horizontal" Spacing="12" IsEnabled="{Binding CanEdit}">
-                        <Button Classes="primary" Click="PickFolder" Content="Выбрать папку" />
-                        <Button Classes="secondary" Command="{Binding Rescan}" Content="Проверить снова" />
-                    </StackPanel>
-                    <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
-            <Border Classes="card-large">
-                <StackPanel Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="heading" Text="Обновления и диагностика" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Classes="secondary" Content="Отменить" IsVisible="{Binding Updating}" Command="{Binding CancelUpdate}" />
-                    </Grid>
-                    <TextBlock Classes="accent" Text="Zapret · Flowseal" />
-                    <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding FlowText}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding !Updating}">
-                        <Button Classes="secondary" Content="Проверить Zapret" Command="{Binding CheckFlow}" />
-                        <Button Classes="secondary" Content="Выпуск ↗" IsVisible="{Binding HasBuildPage}" Command="{Binding OpenRelease}" CommandParameter="flow" />
-                    </StackPanel>
-                    <StackPanel Spacing="8" IsVisible="{Binding HasZip}">
-                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="ZIP 2.0.0 будет проверен по SHA-256 и подключён из новой папки. Подпись автора не проверяется. Списки и фильтры остаются в прежней папке. Для установки остановите ядро." />
-                        <Button Classes="primary" Content="Скачать и подключить 2.0.0" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding FetchBuild}" />
-                    </StackPanel>
-                    <StackPanel Spacing="6" IsVisible="{Binding HasRollback}">
-                        <TextBlock Classes="caption" Text="{Binding PreviousFolder}" TextWrapping="Wrap" />
-                        <Button Classes="secondary" Content="Вернуть предыдущую папку" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding UndoBuild}" />
-                    </StackPanel>
-                    <CheckBox Classes="voidCheck" IsEnabled="{Binding !Updating}" Content="Проверять выпуски Flowseal при открытии ZapGui" IsChecked="{Binding AutoFlow, Mode=TwoWay}" />
-                    <Border Background="{DynamicResource BorderBrush}" Height="1" />
-                    <TextBlock Classes="accent" Text="ZapGui · 1.0.0" />
-                    <StackPanel Spacing="10" IsEnabled="{Binding !Updating}">
-                        <TextBlock Classes="secondary" Text="{Binding AppText}" TextWrapping="Wrap" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Classes="secondary" Content="Проверить ZapGui" Command="{Binding CheckGui}" />
-                            <Button Classes="secondary" Content="{Binding AppLinkLabel}" Command="{Binding OpenRelease}" CommandParameter="app" />
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="0,0,6,0">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="Настройки" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="secondary" Content="Отменить операцию"
+                    IsVisible="{Binding Updating}" Command="{Binding CancelUpdate}" />
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="5">
+            <Button x:Name="GeneralTab" Grid.Column="0" Classes="mode active" Height="40" Click="SelectSettingsTab" Content="Основные" />
+            <Button x:Name="FilterTab" Grid.Column="1" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Фильтры" />
+            <Button x:Name="ReleaseTab" Grid.Column="2" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Обновления" />
+            <Button x:Name="DiagnosticTab" Grid.Column="3" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Диагностика" />
+        </Grid>
+        <ScrollViewer Grid.Row="2" x:Name="SettingsScroll" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="16" Margin="0,0,10,16">
+                <StackPanel x:Name="GeneralPage" Spacing="16">
+                    <Border Classes="card-large" Padding="18">
+                        <StackPanel Spacing="9">
+                            <TextBlock Classes="heading" Text="Сборка Zapret" />
+                            <TextBlock Classes="accent" Text="{Binding Summary}" />
+                            <TextBlock Classes="body" Text="{Binding Folder}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="12" IsEnabled="{Binding CanEdit}">
+                                <Button Classes="primary" Click="PickFolder" Content="Выбрать папку" />
+                                <Button Classes="secondary" Command="{Binding Rescan}" Content="Проверить снова" />
+                            </StackPanel>
+                            <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
                         </StackPanel>
-                        <CheckBox Classes="voidCheck" Content="Проверять обновления ZapGui при открытии" IsChecked="{Binding AutoApp,Mode=TwoWay}" />
-                    </StackPanel>
-                    <Border Background="{DynamicResource BorderBrush}" Height="1" />
-                    <Button Classes="secondary" Content="Диагностика сборки" IsEnabled="{Binding !Updating}" Command="{Binding Diagnose}" />
-                    <Border IsVisible="{Binding HasResult}" Background="{DynamicResource AccentMutedBrush}" CornerRadius="12" Padding="12">
-                        <TextBlock Text="{Binding UpdateResult}" TextWrapping="Wrap" />
+                    </Border>
+                    <Border Classes="card-large" Padding="18">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="heading" Text="Основной цвет" />
+                            <extra:AccentPicker />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card-large" Padding="18" IsVisible="{Binding TrayReady}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                            <TextBlock Classes="heading" Text="Системный трей" />
+                            <CheckBox Grid.Row="1" Classes="voidCheck" Content="Прятать окно в трей при закрытии"
+                                      ToolTip.Tip="Сессия продолжит работу. Для полного выхода выберите «Выйти из ZapGui» в меню трея."
+                                      IsChecked="{Binding CloseToTray, Mode=TwoWay}" />
+                            <Button Grid.Column="1" Grid.RowSpan="2" VerticalAlignment="Center" Classes="secondary"
+                                    Command="{Binding HideToTray}" Content="Свернуть в трей" />
+                        </Grid>
                     </Border>
                 </StackPanel>
-            </Border>
-            <Border Classes="card-large" IsVisible="{Binding Connected}">
-                <Grid DataContext="{Binding Filters}">
-                <StackPanel x:DataType="vm:ServiceOptionsViewModel" Spacing="13">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Classes="heading" Text="Фильтры Zapret" />
-                            <TextBlock Classes="caption" Text="Параметры service.bat" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Classes="secondary" Content="Перечитать" Command="{Binding Reload}"
-                                IsEnabled="{Binding !Confirming}" ToolTip.Tip="Сбросить правки и загрузить значения из файлов" />
-                    </Grid>
-                    <StackPanel Spacing="10" IsEnabled="{Binding Editable}">
-                        <TextBlock Classes="subtitle" Text="Game Filter" />
-                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
-                            <Button Grid.Column="0" Classes="mode" Classes.active="{Binding GameOff}" Command="{Binding SelectGame}"
-                                    CommandParameter="disabled" Content="Выкл." FontSize="13" />
-                            <Button Grid.Column="1" Classes="mode" Classes.active="{Binding GameAll}" Command="{Binding SelectGame}"
-                                    CommandParameter="all" Content="TCP + UDP" FontSize="13" />
-                            <Button Grid.Column="2" Classes="mode" Classes.active="{Binding GameTcp}" Command="{Binding SelectGame}"
-                                    CommandParameter="tcp" Content="TCP" FontSize="13" />
-                            <Button Grid.Column="3" Classes="mode" Classes.active="{Binding GameUdp}" Command="{Binding SelectGame}"
-                                    CommandParameter="udp" Content="UDP" FontSize="13" />
-                        </Grid>
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                            <StackPanel Grid.Column="0" Classes="ports" IsEnabled="{Binding TcpActive}" Spacing="5">
-                                <TextBlock Text="Порты TCP" Classes="caption" />
-                                <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="#54B476F5" BorderThickness="1" CornerRadius="11">
-                                    <TextBox Classes="profile" Text="{Binding Tcp, Mode=TwoWay}" MaxLength="240" Height="38"
-                                             Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
-                                             CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты TCP" />
-                                </Border>
-                                <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadTcp}" Text="{Binding TcpError}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Classes="ports" IsEnabled="{Binding UdpActive}" Spacing="5">
-                                <TextBlock Text="Порты UDP" Classes="caption" />
-                                <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="#54B476F5" BorderThickness="1" CornerRadius="11">
-                                    <TextBox Classes="profile" Text="{Binding Udp, Mode=TwoWay}" MaxLength="240" Height="38"
-                                             Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
-                                             CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты UDP" />
-                                </Border>
-                                <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadUdp}" Text="{Binding UdpError}" />
-                            </StackPanel>
-                        </Grid>
-                        <TextBlock Classes="caption" Text="{Binding GameHint}" TextWrapping="Wrap" />
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4" />
-                        <TextBlock Classes="subtitle" Text="IPSet Filter" />
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
-                            <Button Grid.Column="0" Classes="mode" Classes.active="{Binding Loaded}" Command="{Binding SelectIp}"
-                                    CommandParameter="loaded" Content="Список" FontSize="13" IsEnabled="{Binding HasList}" />
-                            <Button Grid.Column="1" Classes="mode" Classes.active="{Binding None}" Command="{Binding SelectIp}"
-                                    CommandParameter="none" Content="Отключён" FontSize="13" />
-                            <Button Grid.Column="2" Classes="mode" Classes.active="{Binding Any}" Command="{Binding SelectIp}"
-                                    CommandParameter="any" Content="Все IP" FontSize="13" />
-                        </Grid>
-                        <TextBlock Classes="secondary" Text="{Binding IpHint}" TextWrapping="Wrap" />
-                        <TextBlock Classes="caption" IsVisible="{Binding !HasList}" TextWrapping="Wrap" Text="Для режима «Список» обновите список IPSet через service.bat." />
-                        <StackPanel IsVisible="{Binding V2}" Spacing="10">
-                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4" />
-                            <TextBlock Classes="subtitle" Text="YouTube WS" />
-                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
-                            <Button Grid.Column="0" Classes="mode" Classes.active="{Binding WsOff}" Command="{Binding SelectWs}"
-                                    CommandParameter="disabled" Content="Выкл." FontSize="13" />
-                            <Button Grid.Column="1" Classes="mode" Classes.active="{Binding WsFake}" Command="{Binding SelectWs}"
-                                    CommandParameter="ws-fake" Content="ws-fake" FontSize="13" />
-                            <Button Grid.Column="2" Classes="mode" Classes.active="{Binding WsFirst}" Command="{Binding SelectWs}"
-                                    CommandParameter="ws-disorder" Content="ws-disorder" FontSize="13" />
-                            <Button Grid.Column="3" Classes="mode" Classes.active="{Binding WsSecond}" Command="{Binding SelectWs}"
-                                    CommandParameter="ws-disorder2" Content="ws-disorder2" FontSize="13" />
-                        </Grid>
-                        </StackPanel>
-                        <CheckBox Classes="voidCheck" IsChecked="{Binding Updates, Mode=TwoWay}" Content="Проверять обновления сборки Zapret" />
-                    </StackPanel>
-                    <TextBlock Classes="secondary" Text="{Binding Notice}" TextWrapping="Wrap" />
-                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !Confirming}">
-                        <Button Classes="primary" Content="Применить" Command="{Binding Ask}" IsEnabled="{Binding CanApply}" />
-                        <Button Classes="secondary" Content="Вернуть предыдущие" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}" />
-                    </StackPanel>
-                    <Border Background="{DynamicResource AccentMutedBrush}" Padding="14" CornerRadius="14" IsVisible="{Binding Confirming}">
+                <StackPanel x:Name="FilterPage" IsVisible="False" Spacing="16">
+                    <Border Classes="card-large" IsVisible="{Binding !Connected}">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="{Binding Changes}" Foreground="{DynamicResource AccentLightBrush}" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Confirmation}" TextWrapping="Wrap" />
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Button Classes="secondary" Content="Отмена" Command="{Binding Cancel}" />
-                                <Button Classes="primary" Content="Подтвердить" Command="{Binding Confirm}" />
+                            <TextBlock Classes="heading" Text="Подключите сборку Zapret" />
+                            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Чтобы настроить фильтры, выберите папку сборки на вкладке «Основные»." />
+                            <Button Classes="secondary" Content="К основным настройкам" Click="SelectSettingsTab" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card-large" IsVisible="{Binding Connected}">
+                        <Grid DataContext="{Binding Filters}">
+                        <StackPanel x:DataType="vm:ServiceOptionsViewModel" Spacing="13">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="heading" Text="Фильтры Zapret" />
+                                    <TextBlock Classes="caption" Text="Параметры service.bat" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="secondary" Content="Перечитать" Command="{Binding Reload}"
+                                        IsEnabled="{Binding !Confirming}" ToolTip.Tip="Сбросить правки и загрузить значения из файлов" />
+                            </Grid>
+                            <StackPanel Spacing="10" IsEnabled="{Binding Editable}">
+                                <TextBlock Classes="subtitle" Text="Game Filter" />
+                                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                                    <Button Grid.Column="0" Classes="mode" Classes.active="{Binding GameOff}" Command="{Binding SelectGame}"
+                                            CommandParameter="disabled" Content="Выкл." FontSize="13" />
+                                    <Button Grid.Column="1" Classes="mode" Classes.active="{Binding GameAll}" Command="{Binding SelectGame}"
+                                            CommandParameter="all" Content="TCP + UDP" FontSize="13" />
+                                    <Button Grid.Column="2" Classes="mode" Classes.active="{Binding GameTcp}" Command="{Binding SelectGame}"
+                                            CommandParameter="tcp" Content="TCP" FontSize="13" />
+                                    <Button Grid.Column="3" Classes="mode" Classes.active="{Binding GameUdp}" Command="{Binding SelectGame}"
+                                            CommandParameter="udp" Content="UDP" FontSize="13" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                    <StackPanel Grid.Column="0" Classes="ports" IsEnabled="{Binding TcpActive}" Spacing="5">
+                                        <TextBlock Text="Порты TCP" Classes="caption" />
+                                        <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource VoidBrush54B476F5}" BorderThickness="1" CornerRadius="11">
+                                            <TextBox Classes="profile" Text="{Binding Tcp, Mode=TwoWay}" MaxLength="240" Height="38"
+                                                     Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                     CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты TCP" />
+                                        </Border>
+                                        <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadTcp}" Text="{Binding TcpError}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Classes="ports" IsEnabled="{Binding UdpActive}" Spacing="5">
+                                        <TextBlock Text="Порты UDP" Classes="caption" />
+                                        <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource VoidBrush54B476F5}" BorderThickness="1" CornerRadius="11">
+                                            <TextBox Classes="profile" Text="{Binding Udp, Mode=TwoWay}" MaxLength="240" Height="38"
+                                                     Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                     CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты UDP" />
+                                        </Border>
+                                        <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadUdp}" Text="{Binding UdpError}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="caption" Text="{Binding GameHint}" TextWrapping="Wrap" />
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4" />
+                                <TextBlock Classes="subtitle" Text="IPSet Filter" />
+                                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                                    <Button Grid.Column="0" Classes="mode" Classes.active="{Binding Loaded}" Command="{Binding SelectIp}"
+                                            CommandParameter="loaded" Content="Список" FontSize="13" IsEnabled="{Binding HasList}" />
+                                    <Button Grid.Column="1" Classes="mode" Classes.active="{Binding None}" Command="{Binding SelectIp}"
+                                            CommandParameter="none" Content="Отключён" FontSize="13" />
+                                    <Button Grid.Column="2" Classes="mode" Classes.active="{Binding Any}" Command="{Binding SelectIp}"
+                                            CommandParameter="any" Content="Все IP" FontSize="13" />
+                                </Grid>
+                                <TextBlock Classes="secondary" Text="{Binding IpHint}" TextWrapping="Wrap" />
+                                <TextBlock Classes="caption" IsVisible="{Binding !HasList}" TextWrapping="Wrap" Text="Для режима «Список» обновите список IPSet через service.bat." />
+                                <StackPanel IsVisible="{Binding V2}" Spacing="10">
+                                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4" />
+                                    <TextBlock Classes="subtitle" Text="YouTube WS" />
+                                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                                    <Button Grid.Column="0" Classes="mode" Classes.active="{Binding WsOff}" Command="{Binding SelectWs}"
+                                            CommandParameter="disabled" Content="Выкл." FontSize="13" />
+                                    <Button Grid.Column="1" Classes="mode" Classes.active="{Binding WsFake}" Command="{Binding SelectWs}"
+                                            CommandParameter="ws-fake" Content="ws-fake" FontSize="13" />
+                                    <Button Grid.Column="2" Classes="mode" Classes.active="{Binding WsFirst}" Command="{Binding SelectWs}"
+                                            CommandParameter="ws-disorder" Content="ws-disorder" FontSize="13" />
+                                    <Button Grid.Column="3" Classes="mode" Classes.active="{Binding WsSecond}" Command="{Binding SelectWs}"
+                                            CommandParameter="ws-disorder2" Content="ws-disorder2" FontSize="13" />
+                                </Grid>
+                                </StackPanel>
+                                <CheckBox Classes="voidCheck" IsChecked="{Binding Updates, Mode=TwoWay}" Content="Проверять обновления сборки Zapret" />
+                            </StackPanel>
+                            <TextBlock Classes="secondary" Text="{Binding Notice}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !Confirming}">
+                                <Button Classes="primary" Content="Применить" Command="{Binding Ask}" IsEnabled="{Binding CanApply}" />
+                                <Button Classes="secondary" Content="Вернуть предыдущие" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}" />
+                            </StackPanel>
+                            <Border Background="{DynamicResource AccentMutedBrush}" Padding="14" CornerRadius="14" IsVisible="{Binding Confirming}">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Text="{Binding Changes}" Foreground="{DynamicResource AccentLightBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Confirmation}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Button Classes="secondary" Content="Отмена" Command="{Binding Cancel}" />
+                                        <Button Classes="primary" Content="Подтвердить" Command="{Binding Confirm}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="ReleasePage" IsVisible="False" Spacing="16">
+                    <Border Classes="card-large">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="heading" Text="Zapret · Flowseal" />
+                            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding FlowText}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding !Updating}">
+                                <Button Classes="secondary" Content="Проверить Zapret" Command="{Binding CheckFlow}" />
+                                <Button Classes="secondary" Content="Выпуск ↗" IsVisible="{Binding HasBuildPage}" Command="{Binding OpenRelease}" CommandParameter="flow" />
+                            </StackPanel>
+                            <StackPanel Spacing="8" IsVisible="{Binding HasZip}">
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="ZIP 2.0.0 будет проверен по SHA-256 и подключён из новой папки. Подпись автора не проверяется. Списки и фильтры остаются в прежней папке. Для установки остановите ядро." />
+                                <Button Classes="primary" Content="Скачать и подключить 2.0.0" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding FetchBuild}" />
+                            </StackPanel>
+                            <StackPanel Spacing="6" IsVisible="{Binding HasRollback}">
+                                <TextBlock Classes="caption" Text="{Binding PreviousFolder}" TextWrapping="Wrap" />
+                                <Button Classes="secondary" Content="Вернуть предыдущую папку" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding UndoBuild}" />
+                            </StackPanel>
+                            <CheckBox Classes="voidCheck" IsEnabled="{Binding !Updating}" Content="Проверять выпуски Flowseal при открытии ZapGui" IsChecked="{Binding AutoFlow, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card-large">
+                        <StackPanel Spacing="12">
+                            <TextBlock x:Name="VersionTitle" Classes="heading" Text="ZapGui" />
+                            <StackPanel Spacing="10" IsEnabled="{Binding !Updating}">
+                                <TextBlock Classes="secondary" Text="{Binding AppText}" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Classes="secondary" Content="Проверить ZapGui" Command="{Binding CheckGui}" />
+                                    <Button Classes="secondary" Content="{Binding AppLinkLabel}" Command="{Binding OpenRelease}" CommandParameter="app" />
+                                </StackPanel>
+                                <CheckBox Classes="voidCheck" Content="Проверять обновления ZapGui при открытии" IsChecked="{Binding AutoApp,Mode=TwoWay}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                </Grid>
-            </Border>
-            <Border Classes="card-large" IsVisible="{Binding TrayReady}">
-                <StackPanel Spacing="10">
-                    <TextBlock Classes="heading" Text="Системный трей" />
-                    <CheckBox Classes="voidCheck" Content="Прятать окно в трей при закрытии"
-                              IsChecked="{Binding CloseToTray, Mode=TwoWay}" />
-                    <TextBlock Classes="secondary" TextWrapping="Wrap"
-                               Text="В трее сессия продолжается. Для полного выхода нажмите правой кнопкой на значок молнии и выберите «Выйти из ZapGui»." />
-                    <Button Classes="secondary" Command="{Binding HideToTray}" Content="Свернуть в трей" />
+                <StackPanel x:Name="DiagnosticPage" IsVisible="False" Spacing="16">
+                    <Border Classes="card-large" IsVisible="{Binding Connected}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="subtitle" Text="Процессы Windows" />
+                            <TextBlock Classes="accent" Text="{Binding ProcessStatus}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body" Text="{Binding ProcessDetails}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption" TextWrapping="Wrap"
+                                       Text="Обновление каждые 2 с. Запущенный процесс сам по себе не подтверждает доступность ресурсов." />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card-large">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="heading" Text="Проверка сборки" />
+                            <TextBlock Classes="secondary" Text="{Binding Summary}" TextWrapping="Wrap" />
+                            <Button Classes="secondary" Content="Диагностика сборки" IsEnabled="{Binding !Updating}" Command="{Binding Diagnose}" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
-            <Border Classes="card-large" IsVisible="{Binding Connected}">
-                <StackPanel Spacing="12">
-                    <TextBlock Classes="subtitle" Text="Процессы Windows" />
-                    <TextBlock Classes="accent" Text="{Binding ProcessStatus}" TextWrapping="Wrap" />
-                    <TextBlock Classes="body" Text="{Binding ProcessDetails}" TextWrapping="Wrap" />
-                    <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="Обновление каждые 2 с. Запущенный процесс сам по себе не подтверждает доступность ресурсов." />
+                <StackPanel x:Name="OperationPage" IsVisible="False" Spacing="16">
+                    <Border IsVisible="{Binding HasResult}" Background="{DynamicResource AccentMutedBrush}" CornerRadius="12" Padding="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="caption" Text="Последняя операция" />
+                            <TextBlock Text="{Binding UpdateResult}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
-            <Border Classes="card" IsVisible="{Binding Connected}">
-                <StackPanel Spacing="12">
-                    <TextBlock Classes="subtitle" Text="Найденные конфигурации" />
-                    <ItemsControl ItemsSource="{Binding Names}" />
+                <StackPanel x:Name="InventoryPage" IsVisible="False">
+                    <Border Classes="card" IsVisible="{Binding Connected}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="subtitle" Text="Найденные конфигурации" />
+                            <ItemsControl ItemsSource="{Binding Names}" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

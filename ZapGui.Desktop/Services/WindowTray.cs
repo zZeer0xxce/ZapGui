@@ -235,7 +235,7 @@ internal sealed class WindowTray : IDisposable
         if (!_home.IsBusy && section.Open.CanExecute(null)) section.Open.Execute(null);
     }
 
-    private void Show()
+    internal void Show()
     {
         if (_disposed || _exiting) return;
         if (_panel?.IsVisible == true) _panel.Hide();

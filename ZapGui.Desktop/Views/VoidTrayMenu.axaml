@@ -24,11 +24,11 @@
         <Style Selector="Button:pointerover /template/ Border#Tile, Button:focus-visible /template/ Border#Tile, Button.chosen /template/ Border#Tile">
             <Setter Property="Background">
                 <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                    <GradientStop Color="#44A855F7" Offset="0" />
-                    <GradientStop Color="#09A855F7" Offset="1" />
+                    <GradientStop Color="{DynamicResource VoidColor44A855F7}" Offset="0" />
+                    <GradientStop Color="{DynamicResource VoidColor09A855F7}" Offset="1" />
                 </LinearGradientBrush>
             </Setter>
-            <Setter Property="BorderBrush" Value="#50C084FC" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VoidBrush50C084FC}" />
         </Style>
         <Style Selector="Button:disabled">
             <Setter Property="Opacity" Value="0.38" />
@@ -46,11 +46,11 @@
             <Setter Property="Margin" Value="9,5" />
         </Style>
     </Window.Styles>
-    <Border Background="#131218" CornerRadius="20" Padding="10" BorderThickness="1" BorderBrush="#49365E" Margin="4">
+    <Border Background="#131218" CornerRadius="20" Padding="10" BorderThickness="1" BorderBrush="{DynamicResource VoidBrush49365E}" Margin="4">
         <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="Auto,*,Auto" Margin="9,5,9,12">
-                <Border CornerRadius="12" Background="#2D1F40" Width="38" Height="38">
-                    <LucideIcon Kind="Zap" Size="22" Foreground="#C084FC" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border CornerRadius="12" Background="{DynamicResource VoidBrush2D1F40}" Width="38" Height="38">
+                    <LucideIcon Kind="Zap" Size="22" Foreground="{DynamicResource VoidBrushC084FC}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="ZapGui" FontWeight="SemiBold" FontSize="16" Foreground="#FAF8FF" />
@@ -62,46 +62,46 @@
                 <StackPanel Spacing="1">
                     <Button x:Name="OpenApp">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="House" Size="17" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="House" Size="17" Foreground="{DynamicResource VoidBrushC084FC}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="OpenAppLabel" Grid.Column="1" Text="Открыть ZapGui" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                     <Button x:Name="HideApp">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="PanelLeft" Size="17" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="PanelLeft" Size="17" Foreground="{DynamicResource VoidBrushC084FC}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="HideAppLabel" Grid.Column="1" Text="Свернуть в трей" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                     <Border Classes="line" />
                     <Button x:Name="Pick">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="Layers" Size="17" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="Layers" Size="17" Foreground="{DynamicResource VoidBrushC084FC}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="PickLabel" Grid.Column="1" Text="Конфигурация" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                            <LucideIcon Grid.Column="2" Kind="ChevronRight" Size="16" Foreground="#BDA6E0" VerticalAlignment="Center" />
+                            <LucideIcon Grid.Column="2" Kind="ChevronRight" Size="16" Foreground="{DynamicResource VoidBrushBDA6E0}" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                     <Button x:Name="PowerAction">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="Power" Size="17" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="Power" Size="17" Foreground="{DynamicResource VoidBrushC084FC}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="PowerActionLabel" Grid.Column="1" Text="Запустить" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                     <Button x:Name="RestartAction">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="RefreshCw" Size="17" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="RefreshCw" Size="17" Foreground="{DynamicResource VoidBrushC084FC}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="RestartActionLabel" Grid.Column="1" Text="Перезапустить" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                     <Border Classes="line" />
                     <Button x:Name="Preferences">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="Settings" Size="17" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="Settings" Size="17" Foreground="{DynamicResource VoidBrushC084FC}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="PreferencesLabel" Grid.Column="1" Text="Настройки" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                     <Button x:Name="Journal">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="Terminal" Size="17" Foreground="#C084FC" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="Terminal" Size="17" Foreground="{DynamicResource VoidBrushC084FC}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="JournalLabel" Grid.Column="1" Text="Логи" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
@@ -115,7 +115,7 @@
                 </StackPanel>
             </ScrollViewer>
             <Grid Grid.Row="1" x:Name="PickerPage" IsVisible="False" RowDefinitions="Auto,Auto,*">
-                <Button x:Name="BackAction" Content="‹    Конфигурации" Foreground="#D8B4FE" FontWeight="SemiBold" />
+                <Button x:Name="BackAction" Content="‹    Конфигурации" Foreground="{DynamicResource VoidBrushD8B4FE}" FontWeight="SemiBold" />
                 <Border Grid.Row="1" Classes="line" />
                 <ScrollViewer Grid.Row="2" x:Name="ChoiceScroll" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="Choices" Spacing="2" Margin="0,0,6,0" />

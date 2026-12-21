@@ -144,7 +144,7 @@ public sealed partial class InstallationViewModel
             return;
         }
         token.ThrowIfCancellationRequested();
-        var current=flow?Catalog?.Version:"1.0.0";
+        var current=flow?Catalog?.Version:"1.1.0";
         var status=current==null?"Доступна сборка":Version.Parse(release.Version)>Version.Parse(current)?"Есть обновление":"Обновление не требуется";
         var info=$"{status} · {repo} · {release.Version}\n{release.Notes}".TrimEnd();
         if (flow)

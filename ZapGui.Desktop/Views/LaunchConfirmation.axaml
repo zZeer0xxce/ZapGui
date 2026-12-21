@@ -26,12 +26,12 @@
             <Setter Property="Foreground" Value="White" />
         </Style>
         <Style Selector="Button.launch">
-            <Setter Property="Background" Value="#C084FC" />
+            <Setter Property="Background" Value="{DynamicResource VoidBrushC084FC}" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Foreground" Value="#170D22" />
         </Style>
         <Style Selector="Button.launch:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#D4A5FF" />
+            <Setter Property="Background" Value="{DynamicResource VoidBrushD4A5FF}" />
             <Setter Property="Foreground" Value="#170D22" />
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
@@ -39,13 +39,13 @@
             <Setter Property="Opacity" Value="0.78" />
         </Style>
     </Window.Styles>
-    <Border Background="#14141B" BorderThickness="1" BorderBrush="#41344F"
+    <Border Background="#14141B" BorderThickness="1" BorderBrush="{DynamicResource VoidBrush41344F}"
             CornerRadius="20" Padding="24">
         <StackPanel Spacing="18">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-                <Border Width="46" Height="46" CornerRadius="15" Background="#29A855F7">
+                <Border Width="46" Height="46" CornerRadius="15" Background="{DynamicResource VoidBrush29A855F7}">
                     <LucideIcon Kind="Shield" Size="24" StrokeWidth="1.7"
-                                HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#C084FC" />
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource VoidBrushC084FC}" />
                 </Border>
                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                     <TextBlock Text="Запустить Zapret?" FontSize="20" FontWeight="SemiBold" Foreground="#F4F4F5" />
@@ -58,7 +58,7 @@
             </Grid>
             <Border Background="#0F0F14" CornerRadius="13" BorderBrush="#2C2937" BorderThickness="1" Padding="15">
                 <StackPanel Spacing="7">
-                    <TextBlock Name="ConfigText" FontWeight="SemiBold" FontSize="15" Foreground="#D1A1FF" TextWrapping="Wrap" />
+                    <TextBlock Name="ConfigText" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource VoidBrushD1A1FF}" TextWrapping="Wrap" />
                     <ScrollViewer MaxHeight="90" HorizontalScrollBarVisibility="Disabled">
                         <TextBlock Name="FileText" TextWrapping="Wrap" Foreground="#C0BECE" FontSize="13" />
                     </ScrollViewer>

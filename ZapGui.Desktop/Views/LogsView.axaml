@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:extra="using:ZapGui.Desktop.Controls"
              xmlns:vm="using:ZapGui.Desktop.ViewModels"
              x:Class="ZapGui.Desktop.Views.LogsView"
              x:DataType="vm:LogsViewModel">
@@ -44,7 +45,13 @@
             <Setter Property="FontSize" Value="12" />
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,14">
+            <Button x:Name="JournalButton" Classes="flat active" Click="SelectFeed" Content="Журнал приложения" />
+            <Button x:Name="ConsoleButton" Classes="flat" Click="SelectFeed" Content="Консоль Zapret" />
+        </StackPanel>
+        <extra:EngineConsole Grid.Row="1" x:Name="ConsoleBody" IsVisible="False" />
+        <Grid Grid.Row="1" x:Name="JournalBody" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto">
             <TextBlock Classes="title" Text="Логи" VerticalAlignment="Center" />
             <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Count}" VerticalAlignment="Center" Margin="0,0,12,0" />
@@ -58,16 +65,16 @@
                 <Border Classes="glow" CornerRadius="21" BorderThickness="1" IsHitTestVisible="False">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                            <GradientStop Color="#39A855F7" Offset="0" />
-                            <GradientStop Color="#16A855F7" Offset="0.48" />
-                            <GradientStop Color="#00A855F7" Offset="1" />
+                            <GradientStop Color="{DynamicResource VoidColor39A855F7}" Offset="0" />
+                            <GradientStop Color="{DynamicResource VoidColor16A855F7}" Offset="0.48" />
+                            <GradientStop Color="{DynamicResource VoidColor00A855F7}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.BorderBrush>
                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                            <GradientStop Color="#AAC084FC" Offset="0" />
-                            <GradientStop Color="#60A855F7" Offset="0.48" />
-                            <GradientStop Color="#24B073FF" Offset="1" />
+                            <GradientStop Color="{DynamicResource VoidColorAAC084FC}" Offset="0" />
+                            <GradientStop Color="{DynamicResource VoidColor60A855F7}" Offset="0.48" />
+                            <GradientStop Color="{DynamicResource VoidColor24B073FF}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.BorderBrush>
                     <Border.Transitions>
@@ -80,7 +87,7 @@
                          Height="42" CornerRadius="21" VerticalContentAlignment="Center"
                          Padding="44,0,14,0" FocusAdorner="{x:Null}" Background="Transparent"
                          BorderBrush="Transparent" BorderThickness="0"
-                         CaretBrush="{DynamicResource AccentLightBrush}" SelectionBrush="#706D3DA6"
+                         CaretBrush="{DynamicResource AccentLightBrush}" SelectionBrush="{DynamicResource VoidBrush706D3DA6}"
                          Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.Name="Поиск по журналу" />
                 <Path Data="M 16,9 A 7,7 0 1 1 2,9 A 7,7 0 1 1 16,9 M 14,14 L 19,19"
                       Width="21" Height="21" Margin="14,0,0,0" HorizontalAlignment="Left"
@@ -153,5 +160,6 @@
             </Grid>
         </Border>
         <TextBlock Grid.Row="5" Classes="caption" Margin="2,12,0,0" Text="{Binding Footer}" TextWrapping="Wrap" />
+    </Grid>
     </Grid>
 </UserControl>

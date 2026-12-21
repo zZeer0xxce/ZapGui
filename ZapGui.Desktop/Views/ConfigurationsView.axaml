@@ -58,16 +58,16 @@
                 <Border Classes="glow" CornerRadius="21" BorderThickness="1" IsHitTestVisible="False">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                            <GradientStop Color="#39A855F7" Offset="0" />
-                            <GradientStop Color="#16A855F7" Offset="0.48" />
-                            <GradientStop Color="#00A855F7" Offset="1" />
+                            <GradientStop Color="{DynamicResource VoidColor39A855F7}" Offset="0" />
+                            <GradientStop Color="{DynamicResource VoidColor16A855F7}" Offset="0.48" />
+                            <GradientStop Color="{DynamicResource VoidColor00A855F7}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Border.BorderBrush>
                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                            <GradientStop Color="#AAC084FC" Offset="0" />
-                            <GradientStop Color="#60A855F7" Offset="0.48" />
-                            <GradientStop Color="#24B073FF" Offset="1" />
+                            <GradientStop Color="{DynamicResource VoidColorAAC084FC}" Offset="0" />
+                            <GradientStop Color="{DynamicResource VoidColor60A855F7}" Offset="0.48" />
+                            <GradientStop Color="{DynamicResource VoidColor24B073FF}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.BorderBrush>
                     <Border.Transitions>
@@ -81,9 +81,9 @@
                         <Border x:Name="Pulse" Width="112" Height="42" HorizontalAlignment="Left" Opacity="0">
                             <Border.Background>
                                 <RadialGradientBrush>
-                                    <GradientStop Color="#94B660FF" Offset="0" />
-                                    <GradientStop Color="#508D37E5" Offset="0.36" />
-                                    <GradientStop Color="#007B32C3" Offset="1" />
+                                    <GradientStop Color="{DynamicResource VoidColor94B660FF}" Offset="0" />
+                                    <GradientStop Color="{DynamicResource VoidColor508D37E5}" Offset="0.36" />
+                                    <GradientStop Color="{DynamicResource VoidColor007B32C3}" Offset="1" />
                                 </RadialGradientBrush>
                             </Border.Background>
                         </Border>
@@ -91,26 +91,26 @@
                             <Border>
                                 <Border.Background>
                                     <RadialGradientBrush>
-                                        <GradientStop Color="#529B46F6" Offset="0" />
-                                        <GradientStop Color="#007D34DF" Offset="1" />
+                                        <GradientStop Color="{DynamicResource VoidColor529B46F6}" Offset="0" />
+                                        <GradientStop Color="{DynamicResource VoidColor007D34DF}" Offset="1" />
                                     </RadialGradientBrush>
                                 </Border.Background>
                             </Border>
                             <Border Height="2" VerticalAlignment="Top">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                                        <GradientStop Color="#009943FF" Offset="0" />
-                                        <GradientStop Color="#D6CD91FF" Offset="0.5" />
-                                        <GradientStop Color="#009943FF" Offset="1" />
+                                        <GradientStop Color="{DynamicResource VoidColor009943FF}" Offset="0" />
+                                        <GradientStop Color="{DynamicResource VoidColorD6CD91FF}" Offset="0.5" />
+                                        <GradientStop Color="{DynamicResource VoidColor009943FF}" Offset="1" />
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
                             <Border Height="2" VerticalAlignment="Bottom">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
-                                        <GradientStop Color="#009943FF" Offset="0" />
-                                        <GradientStop Color="#A6B66BFF" Offset="0.5" />
-                                        <GradientStop Color="#009943FF" Offset="1" />
+                                        <GradientStop Color="{DynamicResource VoidColor009943FF}" Offset="0" />
+                                        <GradientStop Color="{DynamicResource VoidColorA6B66BFF}" Offset="0.5" />
+                                        <GradientStop Color="{DynamicResource VoidColor009943FF}" Offset="1" />
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
@@ -121,7 +121,7 @@
                          Height="42" CornerRadius="21" VerticalContentAlignment="Center"
                          Padding="44,0,14,0" FocusAdorner="{x:Null}" Background="Transparent"
                          BorderBrush="Transparent" BorderThickness="0"
-                         CaretBrush="{DynamicResource AccentLightBrush}" SelectionBrush="#706D3DA6"
+                         CaretBrush="{DynamicResource AccentLightBrush}" SelectionBrush="{DynamicResource VoidBrush706D3DA6}"
                          Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.Name="Поиск конфигурации" />
                 <Path Data="M 16,9 A 7,7 0 1 1 2,9 A 7,7 0 1 1 16,9 M 14,14 L 19,19"
                       Width="21" Height="21" Margin="14,0,0,0" HorizontalAlignment="Left"
@@ -139,7 +139,7 @@
         </Grid>
         <Border Grid.Row="2" IsVisible="{Binding PanelVisible}" Margin="0,0,0,12"
                 CornerRadius="16" Background="{DynamicResource SurfaceBrush}" Padding="16,12"
-                BorderBrush="#55B47CFA" BorderThickness="1">
+                BorderBrush="{DynamicResource VoidBrush55B47CFA}" BorderThickness="1">
             <Grid ColumnDefinitions="*,Auto">
                 <ScrollViewer MaxHeight="204" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="5" Margin="0,0,12,0">
@@ -150,11 +150,11 @@
                             <TextBlock Classes="caption" Text="Название в ZapGui" />
                             <Grid ColumnDefinitions="*,Auto,Auto" IsEnabled="{Binding CanRename}">
                                 <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="12"
-                                        BorderThickness="1" BorderBrush="#65B478FA">
+                                        BorderThickness="1" BorderBrush="{DynamicResource VoidBrush65B478FA}">
                                     <TextBox Text="{Binding Draft, Mode=TwoWay}" MaxLength="40" Classes="query"
                                              Padding="10,0" Height="38" VerticalContentAlignment="Center"
                                              Foreground="{DynamicResource TextPrimaryBrush}" Background="Transparent"
-                                             CaretBrush="{DynamicResource AccentLightBrush}" SelectionBrush="#706D3DA6"
+                                             CaretBrush="{DynamicResource AccentLightBrush}" SelectionBrush="{DynamicResource VoidBrush706D3DA6}"
                                              BorderThickness="0" AutomationProperties.Name="Название в ZapGui" />
                                 </Border>
                                 <Button Grid.Column="1" Classes="primary" Content="Сохранить" Height="40"

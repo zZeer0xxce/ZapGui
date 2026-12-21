@@ -1,0 +1,90 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ZapGui.Desktop.ViewModels"
+        x:Class="ZapGui.Desktop.Views.RankDialog" x:DataType="vm:RankOverview"
+        Title="ZapGui · Ранги профиля" WindowDecorations="None" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" CanResize="False" Width="514" Height="646"
+        RequestedThemeVariant="Dark" Background="Transparent" TransparencyLevelHint="Transparent">
+    <Window.Styles>
+        <Style Selector="Button.dismiss">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Plate" Background="#201F28" CornerRadius="11">
+                        <TextBlock Text="×" FontSize="21" Foreground="#E8E6F3"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.dismiss:pointerover /template/ Border#Plate, Button.dismiss:focus-visible /template/ Border#Plate">
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="Foreground" Value="#ABA8BB" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </Window.Styles>
+    <Border Padding="22" CornerRadius="22" Background="#121117" BorderBrush="#403C50" BorderThickness="1">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Ранги профиля" FontSize="21" FontWeight="SemiBold" Foreground="#FAF9FF" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="dismiss" Width="34" Height="34" Click="Dismiss" Cursor="Hand"
+                        AutomationProperties.Name="Закрыть" ToolTip.Tip="Закрыть · Esc" />
+            </Grid>
+            <Border Grid.Row="1" CornerRadius="16" BorderBrush="{DynamicResource VoidBrush64C084FC}" BorderThickness="1" Padding="16">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,70%">
+                        <GradientStop Color="{DynamicResource VoidColor302043}" Offset="0" />
+                        <GradientStop Color="#1C1B24" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Border Width="60" Height="60" Background="#66120E1A" CornerRadius="17" BorderThickness="1" BorderBrush="{Binding Tint}">
+                            <TextBlock Text="{Binding Rank}" FontWeight="Bold" FontSize="26" Foreground="{Binding Tint}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Classes="note" Text="{Binding Level}" />
+                            <TextBlock Text="{Binding Target}" FontWeight="SemiBold" Foreground="#FAF9FF" FontSize="16" TextWrapping="Wrap" />
+                            <TextBlock Classes="note" Text="{Binding ProgressText}" />
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" Height="7"
+                                 Background="#383543" Foreground="{DynamicResource AccentLightBrush}" />
+                </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="6" Margin="0,0,6,0">
+                    <Grid ColumnDefinitions="64,*,100,116" Margin="12,0,12,2">
+                        <TextBlock Classes="note" Text="Ранг" />
+                        <TextBlock Grid.Column="1" Classes="note" Text="Уровни" />
+                        <TextBlock Grid.Column="2" Classes="note" Text="Порог XP" HorizontalAlignment="Right" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RankStep">
+                                <Grid Height="46" Margin="0,0,0,2">
+                                    <Border IsVisible="{Binding Current}" CornerRadius="12" Background="{DynamicResource AccentMutedBrush}"
+                                            BorderThickness="1" BorderBrush="{DynamicResource VoidBrush64C084FC}" />
+                                    <Grid ColumnDefinitions="64,*,100,116" Margin="12,0" VerticalAlignment="Center">
+                                        <Border Width="40" Height="32" CornerRadius="10" Background="{Binding BadgeFill}" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding Code}" Foreground="{Binding Tint}" FontWeight="Bold" FontSize="15"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{Binding Levels}" VerticalAlignment="Center" Foreground="#EDECF5" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Required}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#EDECF5" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Status}" HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" FontSize="12" Foreground="{Binding Tint}" />
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+            <TextBlock Grid.Row="3" Classes="note" TextWrapping="Wrap"
+                       Text="Каждые 6 минут работы дают 1 XP. Опыт за достижения тоже учитывается при повышении ранга." />
+        </Grid>
+    </Border>
+</Window>

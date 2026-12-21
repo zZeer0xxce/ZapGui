@@ -44,8 +44,11 @@ public sealed partial class AchievementsViewModel : SectionViewModel
     public bool Ready => _db != null && _home?.StorageReady == true;
     public bool All => _mode=="all";
     public bool Won => _mode=="won";
+    public bool Secrets => _mode=="secrets";
     public bool Locked => _mode=="locked";
-    public Medal[] Items => _all.Where(x=>All || x.Earned==Won).ToArray();
+    public Medal[] Items => _all.Where((x,i) => All || (Secrets
+        ? _state != null && i < _state.Goals.Length && _state.Goals[i].Secret
+        : x.Earned == Won)).ToArray();
     public bool NoItems => Items.Length==0;
     public string NextName { get; private set; } = "Достижения";
     public string NextHint { get; private set; } = "Открыть коллекцию";
@@ -87,7 +90,7 @@ public sealed partial class AchievementsViewModel : SectionViewModel
     {
         foreach (var n in names) this.RaisePropertyChanged(n);
     }
-    private void RefreshList() => Changed(nameof(Items),nameof(NoItems),nameof(All),nameof(Won),nameof(Locked),nameof(Count));
+    private void RefreshList() => Changed(nameof(Items),nameof(NoItems),nameof(All),nameof(Won),nameof(Locked),nameof(Secrets),nameof(Count));
     private void MessageTo(string text) { _message=text; Changed(nameof(Message),nameof(HasMessage)); }
     private void IdentityChanged() => Changed(nameof(Name),nameof(Avatar),nameof(Badge),nameof(Visible),nameof(SidebarText),nameof(Editing));
 
@@ -131,7 +134,8 @@ public sealed partial class AchievementsViewModel : SectionViewModel
         MessageTo("");
     }
 
-    private static string ProgressOf(Goal g) => g.Id.StartsWith("hours",StringComparison.Ordinal)
+    private static string ProgressOf(Goal g) => g.Id=="anchor" ? $"{Math.Min(g.Value,g.Target)} / {g.Target} ч"
+        : g.Id.StartsWith("hours",StringComparison.Ordinal)
         ? ActivityDays.Duration(g.Value)+" / "+ActivityDays.Duration(g.Target)
         : $"{Math.Min(g.Value,g.Target)} / {g.Target}";
 

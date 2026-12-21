@@ -43,7 +43,7 @@
                         </Border>
                         <Border Name="ActiveLayer" CornerRadius="22"
                                 Background="{DynamicResource AccentMutedBrush}"
-                                BorderBrush="#50C084FC" BorderThickness="1"
+                                BorderBrush="{DynamicResource VoidBrush50C084FC}" BorderThickness="1"
                                 IsHitTestVisible="False">
                             <Border.Transitions>
                                 <Transitions>
@@ -64,7 +64,7 @@
                         <Border Name="Marker" Width="3" Height="22" Margin="-12,0,0,0"
                                 HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Background="{DynamicResource AccentLightBrush}"
-                                CornerRadius="2" BoxShadow="0 0 12 3 #A0A855F7"
+                                CornerRadius="2" BoxShadow="{DynamicResource VoidMarker}"
                                 IsHitTestVisible="False">
                             <Border.Transitions>
                                 <Transitions>
