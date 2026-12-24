@@ -46,14 +46,20 @@
             <Button Grid.Column="1" Classes="secondary" Content="Отменить операцию"
                     IsVisible="{Binding Updating}" Command="{Binding CancelUpdate}" />
         </Grid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="5">
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="5">
             <Button x:Name="GeneralTab" Grid.Column="0" Classes="mode active" Height="40" Click="SelectSettingsTab" Content="Основные" />
             <Button x:Name="FilterTab" Grid.Column="1" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Фильтры" />
             <Button x:Name="ReleaseTab" Grid.Column="2" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Обновления" />
+            <Button x:Name="StyleTab" Grid.Column="4" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Оформление" />
             <Button x:Name="DiagnosticTab" Grid.Column="3" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Диагностика" />
         </Grid>
         <ScrollViewer Grid.Row="2" x:Name="SettingsScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="16" Margin="0,0,10,16">
+                <StackPanel x:Name="AutomationPage" IsVisible="False" Spacing="14">
+                    <Button Classes="secondary" Content="К основным настройкам" Click="SelectSettingsTab" />
+                    <extra:AutomationPanel />
+                </StackPanel>
+                <extra:StylePanel x:Name="StylePage" IsVisible="False" />
                 <StackPanel x:Name="GeneralPage" Spacing="16">
                     <Border Classes="card-large" Padding="18">
                         <StackPanel Spacing="9">
@@ -67,12 +73,8 @@
                             <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="card-large" Padding="18">
-                        <StackPanel Spacing="8">
-                            <TextBlock Classes="heading" Text="Основной цвет" />
-                            <extra:AccentPicker />
-                        </StackPanel>
-                    </Border>
+                    <Button Classes="secondary" Content="Автоматизация, горячие клавиши и иконки" Click="SelectSettingsTab" x:Name="AutomationTab"
+                            HorizontalAlignment="Stretch" IsVisible="{Binding TrayReady}" />
                     <Border Classes="card-large" Padding="18" IsVisible="{Binding TrayReady}">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                             <TextBlock Classes="heading" Text="Системный трей" />
@@ -123,7 +125,7 @@
                                                      Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
                                                      CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты TCP" />
                                         </Border>
-                                        <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadTcp}" Text="{Binding TcpError}" />
+                                        <TextBlock Classes="caption" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" IsVisible="{Binding BadTcp}" Text="{Binding TcpError}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Classes="ports" IsEnabled="{Binding UdpActive}" Spacing="5">
                                         <TextBlock Text="Порты UDP" Classes="caption" />
@@ -132,7 +134,7 @@
                                                      Padding="10,0" VerticalContentAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
                                                      CaretBrush="{DynamicResource AccentLightBrush}" AutomationProperties.Name="Порты UDP" />
                                         </Border>
-                                        <TextBlock Classes="caption" Foreground="#FF8995" TextWrapping="Wrap" IsVisible="{Binding BadUdp}" Text="{Binding UdpError}" />
+                                        <TextBlock Classes="caption" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" IsVisible="{Binding BadUdp}" Text="{Binding UdpError}" />
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock Classes="caption" Text="{Binding GameHint}" TextWrapping="Wrap" />

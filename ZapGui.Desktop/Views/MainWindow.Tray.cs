@@ -14,6 +14,7 @@ public partial class MainWindow
         if (_windowTray != null || Design.IsDesignMode || !OperatingSystem.IsWindows() ||
             DataContext is not MainWindowViewModel vm || vm.Home is not HomeViewModel home) return;
         AccentPalette.Load();
+        StartAppearance(vm, home);
         DesktopInstance.Listen(this, () =>
         {
             if (_windowTray != null) _windowTray.Show();

@@ -106,6 +106,7 @@ public sealed partial class HomeViewModel : SectionViewModel
                 Finish("Ядро завершилось вне ZapGui. Проверьте состояние в настройках.");
             else
             {
+                if (IsRunning && CheckStopTimer(Environment.TickCount64)) return;
                 if (IsRunning) RecordTime();
                 RefreshTimes();
             }
@@ -225,6 +226,7 @@ public sealed partial class HomeViewModel : SectionViewModel
     private void Finish(string notice, bool restart = false)
     {
         _timer.Stop();
+        if (TimerActive) SetStopTimer(0);
         _host?.Dispose();
         _host = null;
         _session.Stop();

@@ -10,6 +10,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     private bool _saveFailed;
     private SectionViewModel _current;
 
+    internal System.Threading.Tasks.Task InitialScan { get; }
     public string Title => "ZapGui";
     public SectionViewModel Home { get; }
     public SectionViewModel Configurations { get; }
@@ -71,7 +72,7 @@ public sealed class MainWindowViewModel : ViewModelBase
             if (Statistics.IsActive) ((StatisticsViewModel)Statistics).Refresh();
         };
         calendarTimer.Start();
-        _ = installation.LoadAsync(null);
+        InitialScan = installation.LoadAsync(null);
     }
 
     private void Navigate(SectionViewModel next)

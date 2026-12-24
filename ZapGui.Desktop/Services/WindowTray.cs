@@ -18,6 +18,8 @@ internal sealed class WindowTray : IDisposable
     private TrayIcon? _icon;
     private WindowsTrayIcon? _custom;
     private VoidTrayMenu? _panel;
+    private Automation? _automation;
+    private (int Theme,int State)? _lastIcon;
     private bool Available => _custom != null || _icon?.IsVisible == true;
     private readonly NativeMenuItem _status = new("ZapGui") { IsEnabled = false };
     private readonly NativeMenuItem _selection = new("Конфигурация");
@@ -53,6 +55,9 @@ internal sealed class WindowTray : IDisposable
             _settings.PropertyChanged += SettingsChanged;
             _settings.HideRequested = Hide;
             _settings.TrayReady = true;
+            Appearance.Changed += RefreshIcon;
+            try { _automation = new Automation(window,this,home,main.InitialScan); }
+            catch (Exception) { home.Toast.Show("Автоматизация недоступна","Проверьте настройки запуска.",warning:true); }
         }
         catch
         {
@@ -169,7 +174,7 @@ internal sealed class WindowTray : IDisposable
         if (_disposed) return;
         if (e.PropertyName is nameof(HomeViewModel.Options) or nameof(HomeViewModel.Configuration))
             RefreshChoices();
-        if (e.PropertyName == nameof(HomeViewModel.Clock)) UpdateStatus();
+        if (e.PropertyName is nameof(HomeViewModel.Clock) or nameof(HomeViewModel.TimerLabel)) UpdateStatus();
         else if (e.PropertyName is nameof(HomeViewModel.Status) or nameof(HomeViewModel.CanSelect)
             or nameof(HomeViewModel.SelectedOption) or nameof(HomeViewModel.CanToggle))
             Refresh();
@@ -204,6 +209,7 @@ internal sealed class WindowTray : IDisposable
         var status = !_settings.Connected ? "Сборка не выбрана"
             : _settings.ObservationOnly ? "Наблюдение"
             : _home.IsRunning ? "Запущено · " + _home.Clock : _home.Status;
+        if (_home.TimerActive) status = _home.TimerLabel + " · " + status;
         var label = _home.SelectedOption?.Label;
         var tip = "ZapGui · " + status;
         if (!string.IsNullOrEmpty(label) && !_settings.ObservationOnly && tip.Length + label.Length < 60)
@@ -214,9 +220,53 @@ internal sealed class WindowTray : IDisposable
         if (_status.Header != status) _status.Header = status;
     }
 
+    internal void RequestStartup(bool hidden)
+    {
+        if (_disposed || _exiting || !_home.CanToggle || _home.IsRunning || _home.IsBusy) return;
+        if (!hidden) Open(_main.Home);
+        _home.TogglePower.Execute(null);
+    }
+
+    internal void AutomationAction(int index)
+    {
+        if (_disposed || _exiting || _home.IsBusy) return;
+        if (index==2)
+        {
+            if (_window.IsVisible && _window.WindowState!=WindowState.Minimized) Hide();
+            else Show();
+            return;
+        }
+        ExecutePanel(index switch { 0=>"power",1=>"restart",_=>"logs" });
+    }
+
+    internal void RefreshIcon()
+    {
+        if (_disposed) return;
+        var cfg = Automation.Instance?.Settings;
+        int theme = cfg?.ThemeIcon == false ? 0 : Appearance.Current.Tone;
+        int state = cfg?.StatusDot == false ? 0 : _home.IsBusy ? 2 : _home.IsRunning ? 1 :
+            _home.HasNotice ? 3 : 4;
+        if (_lastIcon == (theme,state)) return;
+        try
+        {
+            var icon=ThemeIcon.Get(theme,state);
+            _window.Icon=icon;
+            if (_icon!=null) _icon.Icon=icon;
+            _custom?.RefreshIcon();
+            if (Application.Current is {} app)
+            {
+                var bolt = theme == 0 && Appearance.Current.Tone == ThemeColors.Frost ? "#7C37AD" : AccentPalette.Hex[theme];
+                app.Resources["TitleBoltBrush"]=Avalonia.Media.Brush.Parse(bolt);
+            }
+            _lastIcon=(theme,state);
+        }
+        catch (Exception) { _home.Log("trayError"); }
+    }
+
     private void Refresh()
     {
         if (_disposed) return;
+        RefreshIcon();
         UpdateStatus();
         if (_icon == null) return;
         var ready = !_exiting && !_home.IsBusy;
@@ -247,7 +297,7 @@ internal sealed class WindowTray : IDisposable
         Refresh();
     }
 
-    private void Hide()
+    internal void Hide()
     {
         if (_disposed || _exiting || !_window.IsVisible || _home.IsBusy || !Available) return;
         _restoreState = _window.WindowState == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
@@ -307,6 +357,8 @@ internal sealed class WindowTray : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        Appearance.Changed -= RefreshIcon;
+        _automation?.Dispose();
         _window.Closing -= Closing;
         _home.PropertyChanged -= HomeChanged;
         _settings.PropertyChanged -= SettingsChanged;

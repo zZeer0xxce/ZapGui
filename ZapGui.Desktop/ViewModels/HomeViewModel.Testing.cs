@@ -74,6 +74,7 @@ public sealed partial class HomeViewModel
         finally
         {
             TestingNow = false;
+            if (!IsRunning && TimerActive) SetStopTimer(0);
             this.RaisePropertyChanged(nameof(TestingNow));
             Installation.SetLocked(_phase != Phase.Off);
             Refresh();

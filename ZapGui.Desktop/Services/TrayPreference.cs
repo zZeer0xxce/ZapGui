@@ -10,7 +10,7 @@ internal static class TrayPreference
 
     internal static bool Load()
     {
-        try { return File.Exists(Location) && File.ReadAllText(Location).Trim() == "1"; }
+        try { return !File.Exists(Location) || File.ReadAllText(Location).Trim() == "1"; }
         catch (Exception) { return false; }
     }
 

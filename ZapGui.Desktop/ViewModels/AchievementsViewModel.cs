@@ -106,6 +106,8 @@ public sealed partial class AchievementsViewModel : SectionViewModel
         Sync(false);
     }
 
+    internal bool HasWinterReward => _state?.Won.ContainsKey(WinterEvent.Id) == true;
+
     private void BeginEdit()
     {
         if (!Ready) return;
@@ -114,6 +116,7 @@ public sealed partial class AchievementsViewModel : SectionViewModel
         DraftVisible=Visible;
         _symbol=Math.Max(0,Array.IndexOf(Symbols,_profile.Avatar));
         _titles=_all.Where(m=>m.Earned).Select(m=>m.Name).Prepend("").ToArray();
+        if (HasWinterReward) _titles = _titles.Append("Вестник 2027").ToArray();
         _title=Math.Max(0,Array.IndexOf(_titles,_profile.Badge));
         MessageTo("");
         Changed(nameof(Editing),nameof(DraftAvatar),nameof(DraftTitle));
@@ -139,17 +142,19 @@ public sealed partial class AchievementsViewModel : SectionViewModel
         ? ActivityDays.Duration(g.Value)+" / "+ActivityDays.Duration(g.Target)
         : $"{Math.Min(g.Value,g.Target)} / {g.Target}";
 
-    internal void Sync(bool announce=true,bool fullTest=false)
+    internal void Sync(bool announce=true,bool fullTest=false,bool windowOpen=false)
     {
         _pendingTest |= fullTest;
         if (_db==null || _home==null) return;
         if (!Ready) { MessageTo("Учёт приостановлен. Проверь доступ к базе."); Changed(nameof(Ready)); return; }
         var previous=_state?.Level ?? 1;
         AwardState data;
-        try { data=_db.Award(_home.History,_pendingTest,DateTimeOffset.UtcNow); }
+        try { data=_db.Award(_home.History,_pendingTest,DateTimeOffset.UtcNow,windowOpen); }
         catch (Exception) { MessageTo("Не удалось обновить награды. Повторим при следующем сохранении."); return; }
         _pendingTest=false;
+        bool newlyEarned = !HasWinterReward && data.Won.ContainsKey(WinterEvent.Id);
         _state=data;
+        if (newlyEarned) Changed(nameof(HasWinterReward));
         if (!Editing) MessageTo("");
         _all=data.Goals.Select(g=>
         {

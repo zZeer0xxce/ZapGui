@@ -76,7 +76,7 @@ public partial class VoidTrayMenu : Window
     {
         if (_home is not { } home || _closed) return;
         StateLabel.Text = status;
-        StateDot.Fill = home.IsRunning ? Brushes.MediumSpringGreen : Brushes.Gray;
+        StateDot.Fill = home.IsBusy ? Brushes.Gold : home.IsRunning ? Brushes.MediumSpringGreen : home.HasNotice ? Brushes.Salmon : Brushes.Gray;
         PowerActionLabel.Text = home.IsRunning ? "Остановить" : "Запустить";
         HideApp.IsEnabled = shown && !home.IsBusy;
         PickLabel.Text = "Конфигурация · " + (home.SelectedOption?.Label ?? "не выбрана");

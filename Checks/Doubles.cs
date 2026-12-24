@@ -116,7 +116,8 @@ namespace ZapGui.Desktop.Services
         public static void Save(string key, ProbeScore[] rows) => Saved = rows;
         public static Task<int> Measure(string host, CancellationToken token)
         {
-            OnSample?.Invoke(++Calls);
+            Calls++;
+            OnSample?.Invoke(Calls);
             token.ThrowIfCancellationRequested();
             return Task.FromResult(Calls <= 6 ? 150 : 90);
         }

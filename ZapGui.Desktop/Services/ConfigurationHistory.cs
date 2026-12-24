@@ -41,6 +41,16 @@ internal static class ConfigurationHistory
         }
     }
 
+    internal static bool IsSaved(BuildCatalog build, string name)
+    {
+        try
+        {
+            var choice = JsonSerializer.Deserialize<Choice>(File.ReadAllText(Location(build)));
+            return Array.IndexOf(build.Names, name) >= 0 && string.Equals(name,choice?.Name,StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception) { return false; }
+    }
+
     public static bool Save(BuildCatalog build, string name)
     {
         try

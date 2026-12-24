@@ -85,6 +85,7 @@
     </Design.DataContext>
 
     <Grid RowDefinitions="44,*">
+        <controls:GalaxyLayer Grid.RowSpan="2" />
         <controls:WindowTitleBar>
             <controls:WindowTitleBar.Styles>
                 <Style Selector="Button">
@@ -183,6 +184,7 @@
                            Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             </Grid>
         </Grid>
+        <controls:SnowLayer Grid.Row="1" x:Name="WinterSnow" IsVisible="False" />
         <Border Grid.Row="1" IsVisible="{ReflectionBinding Home.BlockInput}"
                 Background="#7F06060B" />
         <Grid Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
@@ -220,7 +222,7 @@
             </Border>
         </Grid>
         <Border Grid.Row="1" Classes="reward" Classes.show="{Binding Achievements.Showing}" IsVisible="{Binding Achievements.Showing}"
-                Background="#241935" BorderBrush="#965ACA" BorderThickness="1" CornerRadius="16" IsHitTestVisible="False"
+                Background="{DynamicResource SurfaceHoverBrush}" BorderBrush="#965ACA" BorderThickness="1" CornerRadius="16" IsHitTestVisible="False"
                 VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,14" Padding="20,12" BoxShadow="0 5 20 1 #66000000">
             <StackPanel Orientation="Horizontal" Spacing="14">
                 <LucideIcon Kind="Trophy" Size="26" Foreground="#E1B4FF" VerticalAlignment="Center" />

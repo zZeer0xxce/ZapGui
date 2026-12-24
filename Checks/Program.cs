@@ -96,6 +96,28 @@ void Run(TestingViewModel test, string mode)
     test.Accept.Execute(null);
     Check(!test.Running && test.Idle, mode + " returns to idle");
 }
+var defaults = new AutomationSettings();
+Check(!defaults.StartWindows && !defaults.StartSession && !defaults.Keys && defaults.ThemeIcon && defaults.StatusDot,"automation defaults");
+Check(defaults.Validate()[0] == (3u,90u),"Ctrl Alt Z");
+Check((defaults with { Toggle="" }).Validate()[0] == default,"disabled shortcut");
+foreach (var bad in new[] { defaults with { Delay=-1 }, defaults with { Delay=301 }, defaults with { Toggle="Z" },
+    defaults with { Restart="alt+CTRL+Z" }, defaults with { Toggle="Alt++" } })
+{
+    bool refusedKey=false;
+    try { bad.Validate(); } catch(ArgumentException) { refusedKey=true; }
+    Check(refusedKey,"reject invalid automation");
+}
+var (timed, _) = Setup(true);
+timed.SetStopTimer(15);
+Check(timed.TimerActive && !timed.CheckStopTimer(Environment.TickCount64),"timer pending");
+timed.SetStopTimer(0);
+Check(!timed.TimerActive && !timed.CheckStopTimer(long.MaxValue),"cancel timer");
+timed.SetStopTimer(1);
+Check(timed.CheckStopTimer(long.MaxValue) && !timed.IsRunning && !timed.TimerActive,"timer stops once");
+timed.TogglePower.Execute(null);
+timed.SetStopTimer(120);
+timed.TogglePower.Execute(null);
+Check(!timed.TimerActive && !timed.CheckStopTimer(long.MaxValue),"manual stop clears timer");
 var (home, test) = Setup();
 test.SetMode.Execute("custom");
 Check(!test.CanStart, "empty selection");
@@ -218,6 +240,25 @@ Check(managed.History.Count==1 && managed.LiveId!=null,"managed tracking");
 managed.CloseLedger();
 Check(managed.History.Single().Done && managed.LiveId==null,"close saves final checkpoint");
 managed.TogglePower.Execute(null);
+foreach (var offset in new[] { -12, 3, 14 })
+{
+    var zone = TimeZoneInfo.CreateCustomTimeZone("test",TimeSpan.FromHours(offset),"test","test");
+    var start2027 = new DateTimeOffset(2027,1,1,0,0,0,zone.BaseUtcOffset).ToUniversalTime();
+    Check(!WinterEvent.Eligible(start2027.AddTicks(-1),zone) && WinterEvent.Eligible(start2027,zone)
+        && WinterEvent.Eligible(start2027.AddHours(12).AddTicks(-1),zone)
+        && !WinterEvent.Eligible(start2027.AddHours(12),zone)
+        && !WinterEvent.Eligible(start2027.AddYears(1),zone),"New Year boundaries " + offset);
+}
+{
+    var holidayStore = new SessionLedger(":memory:");
+    holidayStore.ReadIdentity();
+    var midnight = new DateTimeOffset(new DateTime(2027,1,1,0,0,0,DateTimeKind.Local));
+    Check(holidayStore.Award([],false,midnight).Bonus==0,"hidden in tray");
+    var festive = holidayStore.Award([],false,midnight,true);
+    Check(festive.Bonus==2027 && festive.Added.Single()==WinterEvent.Id,"winter XP");
+    Check(holidayStore.Award([],false,midnight.AddHours(1),true).Added.Length==0,"winter once");
+    Check(holidayStore.Award([],false,midnight.AddDays(1),true).Bonus==2027,"winter persists");
+}
 var awardDir = Directory.CreateTempSubdirectory("ZapGuiAwards-").FullName;
 try
 {
@@ -226,6 +267,20 @@ try
     var now = new DateTimeOffset(new DateTime(2026, 6, 8, 12, 35, 0, DateTimeKind.Local));
     var active = DateOnly.FromDateTime(now.LocalDateTime);
     var initial = store.ReadIdentity();
+    Check(store.ReadLook(2) == new Look(2), "existing accent migration");
+    foreach (var old in new[] { (3,2), (5,3), (6,5) })
+        Check(Look.Decode("{\"Tone\":" + old.Item1 + "}")?.Tone == old.Item2, "legacy palette " + old.Item1);
+    for (int tone=0;tone<9;tone++)
+    {
+        var sample = new Look(tone,1,1,1,false,true);
+        store.SaveLook(sample);
+        Check(new SessionLedger(location).ReadLook(0) == sample,"theme round trip " + tone);
+    }
+    var savedLook = new Look(4,2,1,2,false,false);
+    store.SaveLook(savedLook);
+    Check(new SessionLedger(location).ReadLook(0) == savedLook, "appearance after restart");
+    store.SaveLook(new Look());
+    Check(store.ReadLook(4).Snow == null && store.ReadLook(4).Tone == 0,"season reset");
     Check(initial.Name=="Void" && initial.Visible,"default identity");
     store.SaveIdentity(new Identity("D'Art","✦","",false));
     var fixture = new List<SessionRow>();
@@ -245,8 +300,8 @@ try
     for (var n=1;n<7;n++) fixture.Add(new SessionRow("b"+n,"config"+n,now.ToUnixTimeMilliseconds(),now.ToUnixTimeMilliseconds(),1000,true,new() { [active.AddDays(-n)]=1000 }));
     var extra = store.Award(fixture,false,now);
     Check(extra.Won.ContainsKey("days7") && extra.Won.ContainsKey("configs"),"chain and configurations");
-    Check(extra.Goals.Length==32 && extra.Goals.Count(x=>x.Secret)==6,"collection size");
-    Check(extra.Goals.Select(g=>g.Id).Distinct().Count()==32,"unique reward keys");
+    Check(extra.Goals.Length==33 && extra.Goals.Count(x=>x.Secret)==7,"collection size");
+    Check(extra.Goals.Select(g=>g.Id).Distinct().Count()==33,"unique reward keys");
     SessionRow Sample(int offset,int h,int m,int minutes,string config="Main")
     {
         var local = new DateTimeOffset(new DateTime(2026,6,8,h,m,0,DateTimeKind.Local).AddDays(offset));
@@ -291,7 +346,7 @@ Run(awardTest,"full");
 collection.Filter.Execute("won");
 Check(collection.Items.Length==1 && collection.Items[0].Name=="Испытатель","full test earns only test reward");
 collection.Filter.Execute("secrets");
-Check(collection.Items.Length==6 && collection.Items.All(m=>m.Secret && !m.Earned),"secret filter");
+Check(collection.Items.Length==7 && collection.Items.All(m=>m.Secret && !m.Earned),"secret filter");
 collection.Filter.Execute("won");
 collection.Edit.Execute(null);
 collection.DraftName=" ";

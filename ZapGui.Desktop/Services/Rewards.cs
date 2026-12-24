@@ -5,10 +5,17 @@ using Microsoft.Data.Sqlite;
 
 namespace ZapGui.Desktop.Services;
 
+internal static class WinterEvent
+{
+    internal const string Id = "new_year_2027";
+    internal static bool Eligible(DateTimeOffset now, TimeZoneInfo zone) =>
+        TimeZoneInfo.ConvertTime(now, zone) is { Year: 2027, Month: 1, Day: 1, Hour: < 12 };
+}
+
 internal sealed record Identity(string Name, string Avatar, string Badge, bool Visible);
 internal sealed record Goal(string Id, string Name, string Hint, int Tier, long Value, long Target, bool Secret = false)
 {
-    internal int Points => Tier switch { 0=>25, 1=>50, 2=>100, 3=>250, 4=>500, _=>1000 };
+    internal int Points => Id == WinterEvent.Id ? 2027 : Tier switch { 0=>25, 1=>50, 2=>100, 3=>250, 4=>500, _=>1000 };
     internal double Ratio => Math.Clamp((double)Value / Target,0,1);
 }
 
@@ -42,7 +49,7 @@ internal sealed record AwardState(Goal[] Goals, Dictionary<string,long> Won, lon
             return 0;
         }
     }
-    internal static Goal[] Evaluate(List<SessionRow> rows, bool tested, DateOnly today)
+    internal static Goal[] Evaluate(List<SessionRow> rows, bool tested, DateOnly today, bool holiday = false)
     {
         var days = new Dictionary<DateOnly,long>();
         foreach (var row in rows)
@@ -113,6 +120,7 @@ internal sealed record AwardState(Goal[] Goals, Dictionary<string,long> Won, lon
             new("mirror","Зеркальное время","Начать сессию, когда часы и минуты совпадают, и провести в ней 10 минут",2,mirror?1:0,1,true),
             new("lucky13","Счастливое число","В пятницу, 13-го, начать сессию длительностью от 10 минут",3,friday?1:0,1,true),
             new("owl","Полуночник","Начать сессию с 01:00 до 05:00 и провести в ней час",2,afterDark?1:0,1,true),
+            new(WinterEvent.Id,"Войти в Новый год","Открыть ZapGui 1 января 2027 года до полудня · Рамка «Морозное сияние» и титул «Вестник 2027»",5,holiday ? 1 : 0,1,true),
             new("tour","Турне","За один день провести по сессии от 10 минут на 3 разных конфигурациях",2,variety,3,true)
         ];
     }
@@ -151,9 +159,10 @@ internal sealed partial class SessionLedger
         cmd.ExecuteNonQuery();
     }
 
-    internal AwardState Award(List<SessionRow> rows, bool tested, DateTimeOffset now)
+    internal AwardState Award(List<SessionRow> rows, bool tested, DateTimeOffset now, bool windowOpen = false)
     {
-        var goals = AwardState.Evaluate(rows,tested,DateOnly.FromDateTime(now.LocalDateTime));
+        var goals = AwardState.Evaluate(rows,tested,DateOnly.FromDateTime(now.LocalDateTime),
+            windowOpen && WinterEvent.Eligible(now, TimeZoneInfo.Local));
         using var disk = _memory == null ? Open() : null;
         var db = _memory ?? disk!;
         using var tx = db.BeginTransaction();

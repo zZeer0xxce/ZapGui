@@ -4,12 +4,14 @@
   </PropertyGroup>
   <Import Project="$(ZapGuiParentTargets)" Condition="'$(ZapGuiParentTargets)' != ''" />
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'ZapGui.Desktop'">
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'ZapGui.Desktop'">
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.55.0" />
   </ItemGroup>
 </Project>

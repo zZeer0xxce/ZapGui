@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:look="using:ZapGui.Desktop.Controls"
              xmlns:vm="using:ZapGui.Desktop.ViewModels"
              x:Class="ZapGui.Desktop.Views.AchievementsView"
              x:DataType="vm:AchievementsViewModel">
@@ -38,7 +39,7 @@
         <Style Selector="Button.rankBadge">
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Name="RankFrame" CornerRadius="16" Background="#66120E1A"
+                    <Border Name="RankFrame" CornerRadius="16" Background="{DynamicResource SurfaceHoverBrush}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
                         <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
                     </Border>
@@ -64,15 +65,18 @@
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,70%">
                         <GradientStop Offset="0" Color="{DynamicResource VoidColor302043}" />
-                        <GradientStop Offset="0.7" Color="#191720" />
-                        <GradientStop Offset="1" Color="#17161D" />
+                        <GradientStop Offset="0.7" Color="{DynamicResource SidebarColor}" />
+                        <GradientStop Offset="1" Color="{DynamicResource SurfaceColor}" />
                     </LinearGradientBrush>
                 </Border.Background>
+                <Grid>
+                <look:Ornament Role="backdrop" ClipToBounds="True" />
                 <StackPanel Spacing="15">
                     <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="16">
-                        <Border Width="72" Height="72" CornerRadius="36" BorderBrush="{Binding RankTint}" BorderThickness="2" Background="#21182E">
+                        <Border Width="72" Height="72" CornerRadius="36" BorderBrush="{Binding RankTint}" BorderThickness="2" Background="{DynamicResource SurfaceHoverBrush}">
                             <TextBlock Text="{Binding Avatar}" Foreground="{DynamicResource AccentLightBrush}" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
+                        <look:Ornament Width="92" Height="92" Margin="-10" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
                             <TextBlock Classes="heading" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                             <TextBlock Foreground="{DynamicResource AccentLightBrush}" Text="{Binding Badge}" TextTrimming="CharacterEllipsis" />
@@ -131,6 +135,7 @@
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
+                </Grid>
             </Border>
             <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             <Grid ColumnDefinitions="*,Auto">

@@ -41,13 +41,13 @@
             <Setter Property="FontSize" Value="13" />
         </Style>
         <Style Selector="TextBlock.signal.good">
-            <Setter Property="Foreground" Value="#4ADE80" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
         </Style>
         <Style Selector="TextBlock.signal.partial">
-            <Setter Property="Foreground" Value="#FBBF24" />
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
         </Style>
         <Style Selector="TextBlock.signal.failed">
-            <Setter Property="Foreground" Value="#FB838E" />
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
         </Style>
     </UserControl.Styles>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -109,7 +109,7 @@
             <Border Classes="card" IsVisible="{Binding Running}">
                 <StackPanel Spacing="12">
                     <TextBlock Classes="subtitle" Text="Ход проверки" />
-                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" Height="7" Foreground="{DynamicResource AccentLightBrush}" Background="#302C39" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" Height="7" Foreground="{DynamicResource AccentLightBrush}" Background="{DynamicResource TrackBrush}" />
                     <TextBlock Text="{Binding Progress}" Classes="secondary" TextWrapping="Wrap" />
                     <Button Command="{Binding Cancel}" Classes="secondary" Content="Отменить проверку" IsEnabled="{Binding CanCancel}" />
                 </StackPanel>

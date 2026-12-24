@@ -7,8 +7,8 @@ namespace ZapGui.Desktop.Services;
 
 internal static class AccentPalette
 {
-    internal static readonly string[] Names = { "Void · по умолчанию", "Синий", "Бирюзовый", "Зелёный", "Янтарный", "Коралловый", "Розовый" };
-    internal static readonly string[] Hex = { "#C084FC", "#79B4FF", "#54DDDA", "#75E6A3", "#FFC569", "#FF907C", "#FA8ED0" };
+    internal static readonly string[] Names = ["Void","Ocean","Aurora","Crimson","Solar","Sakura","Frost","AMOLED","Galaxy"];
+    internal static readonly string[] Hex = ["#C084FC","#79B4FF","#54DDDA","#FF7387","#FFC569","#FA8ED0","#275FAD","#DFDFE5","#AF95FF"];
     private static readonly string FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZapGui", "accent.txt");
     private static bool _loaded;
     internal static int Current { get; private set; }
@@ -21,7 +21,10 @@ internal static class AccentPalette
         try
         {
             if (File.Exists(FileName) && new FileInfo(FileName).Length <= 32)
-                id = Math.Max(0, Array.IndexOf(Hex, File.ReadAllText(FileName).Trim()));
+            {
+                var old = File.ReadAllText(FileName).Trim();
+                id = old switch { "#75E6A3" => 2, "#FF907C" => 3, _ => Math.Max(0, Array.IndexOf(Hex,old)) };
+            }
         }
         catch (Exception) { }
         Apply(id);
@@ -42,15 +45,29 @@ internal static class AccentPalette
         finally { try { File.Delete(tmp); } catch (Exception) { } }
     }
 
-    private static void Apply(int id)
+    internal static void Apply(int id)
     {
         Current = id;
+        ThemeColors.Apply(id);
         var resources = Application.Current!.Resources;
         var accent = Color.Parse(Hex[id]);
         Color Tint(string value)
         {
             var c = Color.Parse("#" + value);
             if (id == 0) return c;
+            if (id == ThemeColors.Frost)
+            {
+                if (value.Length == 8) return Color.FromArgb(c.A, 47, 105, 179);
+                return Color.Parse(value switch
+                {
+                    "2C1844" or "2D203C" or "2D1F40" or "302043" => "#DFEDFF",
+                    "362051" or "4D286B" => "#CEE3FD",
+                    "41344F" or "49365E" or "59476A" or "584473" => "#B1C9E6",
+                    "7E22CE" => "#C2DAF7",
+                    "EACFFF" => "#123E74",
+                    _ => "#21549A"
+                });
+            }
             double level = c.B / 252d;
             byte Mix(byte v) => (byte)Math.Clamp(Math.Round(v * level), 0, 255);
             if (c.R > 195 && c.G > 132)

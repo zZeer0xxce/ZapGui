@@ -70,6 +70,18 @@ internal sealed class WindowsTrayIcon : IDisposable
         }
     }
 
+    internal void RefreshIcon()
+    {
+        if (_closed) return;
+        var icon=Send(_data.Window,0x7F,IntPtr.Zero,IntPtr.Zero);
+        if (icon==IntPtr.Zero) icon=Send(_data.Window,0x7F,new IntPtr(1),IntPtr.Zero);
+        if (icon==IntPtr.Zero) return;
+        _data.Icon=icon;
+        var update=_data;
+        update.Flags=2;
+        Notify(1,ref update);
+    }
+
     internal void SetTip(string tip)
     {
         if (_closed || _data.Tip == tip) return;

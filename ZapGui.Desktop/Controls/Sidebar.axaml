@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:look="using:ZapGui.Desktop.Controls"
              xmlns:vm="using:ZapGui.Desktop.ViewModels"
              x:Class="ZapGui.Desktop.Controls.Sidebar"
              x:DataType="vm:MainWindowViewModel">
@@ -197,6 +198,7 @@
                                    FontWeight="SemiBold" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
                     </Border>
+                    <look:Ornament Width="44" Height="44" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                         <TextBlock Classes="label" Text="{Binding Achievements.Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />

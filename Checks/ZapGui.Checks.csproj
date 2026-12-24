@@ -9,7 +9,12 @@
   <ItemGroup>
     <Compile Include="../ZapGui.Desktop/Services/ReleaseFeed.cs" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.55.0" />
     <Compile Include="../ZapGui.Desktop/Services/SessionLedger.cs" />
+    <Compile Include="../ZapGui.Desktop/Services/AutomationSettings.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/HomeViewModel.Timer.cs" />
+    <Compile Include="../ZapGui.Desktop/Services/Look.cs" />
     <Compile Include="../ZapGui.Desktop/Services/Rewards.cs" />
     <Compile Include="../ZapGui.Desktop/ViewModels/AchievementsViewModel.cs" />
     <Compile Include="../ZapGui.Desktop/Services/Activity.cs" />

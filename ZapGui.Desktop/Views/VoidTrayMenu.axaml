@@ -4,11 +4,11 @@
         Title="ZapGui" WindowDecorations="None" WindowStartupLocation="Manual"
         ShowInTaskbar="False" Topmost="True" CanResize="False"
         Width="318" Height="444" Background="Transparent"
-        TransparencyLevelHint="Transparent" RequestedThemeVariant="Dark">
+        TransparencyLevelHint="Transparent">
     <Window.Styles>
         <Style Selector="Button">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="Foreground" Value="#ECEAF3" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="MinHeight" Value="38" />
             <Setter Property="Cursor" Value="Hand" />
@@ -41,20 +41,20 @@
             <Setter Property="BorderBrush" Value="#55FB7185" />
         </Style>
         <Style Selector="Border.line">
-            <Setter Property="Background" Value="#2B2934" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
             <Setter Property="Height" Value="1" />
             <Setter Property="Margin" Value="9,5" />
         </Style>
     </Window.Styles>
-    <Border Background="#131218" CornerRadius="20" Padding="10" BorderThickness="1" BorderBrush="{DynamicResource VoidBrush49365E}" Margin="4">
+    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="20" Padding="10" BorderThickness="1" BorderBrush="{DynamicResource VoidBrush49365E}" Margin="4">
         <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="Auto,*,Auto" Margin="9,5,9,12">
                 <Border CornerRadius="12" Background="{DynamicResource VoidBrush2D1F40}" Width="38" Height="38">
                     <LucideIcon Kind="Zap" Size="22" Foreground="{DynamicResource VoidBrushC084FC}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="ZapGui" FontWeight="SemiBold" FontSize="16" Foreground="#FAF8FF" />
-                    <TextBlock x:Name="StateLabel" Foreground="#ACA6BA" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="ZapGui" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock x:Name="StateLabel" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Ellipse x:Name="StateDot" Grid.Column="2" Width="8" Height="8" Fill="#888393" />
             </Grid>
@@ -106,9 +106,9 @@
                         </Grid>
                     </Button>
                     <Border Classes="line" />
-                    <Button x:Name="Quit" Classes="exit" Foreground="#FDA4AF">
+                    <Button x:Name="Quit" Classes="exit" Foreground="{DynamicResource ErrorBrush}">
                         <Grid ColumnDefinitions="28,*,Auto">
-                            <LucideIcon Kind="X" Size="17" Foreground="#FB879B" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <LucideIcon Kind="X" Size="17" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <TextBlock x:Name="QuitLabel" Grid.Column="1" Text="Выйти из ZapGui" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                         </Grid>
                     </Button>

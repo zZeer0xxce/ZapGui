@@ -25,7 +25,10 @@ public partial class InstallationView
         bool filters = tab == FilterTab;
         bool releases = tab == ReleaseTab;
         bool diagnostics = tab == DiagnosticTab;
-        bool general = !filters && !releases && !diagnostics;
+        StylePage.IsVisible = tab == StyleTab;
+        StyleTab.Classes.Set("active", StylePage.IsVisible);
+        AutomationPage.IsVisible = tab == AutomationTab;
+        bool general = tab != AutomationTab && tab != StyleTab && !filters && !releases && !diagnostics;
         GeneralPage.IsVisible = general;
         FilterPage.IsVisible = filters;
         ReleasePage.IsVisible = releases;

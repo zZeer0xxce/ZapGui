@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:look="using:ZapGui.Desktop.Controls"
              xmlns:vm="using:ZapGui.Desktop.ViewModels"
              x:Class="ZapGui.Desktop.Views.HomeView"
              x:DataType="vm:HomeViewModel">
@@ -28,7 +29,7 @@
             <Setter Property="Height" Value="{DynamicResource PowerButtonSize}" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="#B3B1C2" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <ControlTemplate>
@@ -49,7 +50,7 @@
         </Style>
         <Style Selector="Button.power /template/ Border#Disc">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="#484654" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
         </Style>
         <Style Selector="Button.power.running /template/ Border#Disc">
             <Setter Property="Background" Value="{DynamicResource VoidBrush2C1844}" />
@@ -115,12 +116,16 @@
                     <TextBlock Classes="title" Text="{Binding Title}" />
                     <TextBlock Classes="caption" Text="{Binding Installation.Summary}" TextWrapping="Wrap" />
                 </StackPanel>
-                <Border Grid.Column="1" IsVisible="{Binding Installation.ShowControls}" Background="{DynamicResource AccentMutedBrush}"
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <look:SessionTimerButton IsVisible="{Binding IsRunning}" IsEnabled="{Binding !IsBusy}"
+                    Content="{Binding TimerLabel}" ToolTip.Tip="Остановить текущую сессию по таймеру" />
+                <Border IsVisible="{Binding Installation.ShowControls}" Background="{DynamicResource AccentMutedBrush}"
                         CornerRadius="14" Padding="12,5" VerticalAlignment="Center"
                         ToolTip.Tip="При закрытии окна своя сессия завершится.">
                     <TextBlock Classes="caption" Foreground="{DynamicResource AccentLightBrush}"
                                Text="Локальная сборка" />
                 </Border>
+                </StackPanel>
             </Grid>
 
             <Border Grid.Row="1" Grid.RowSpan="3" Classes="card-large"
@@ -155,6 +160,7 @@
                             AutomationProperties.Name="{Binding ActionName}" ToolTip.Tip="{Binding ActionName}">
                         <LucideIcon Kind="Power" Size="62" StrokeWidth="1.65" />
                     </Button>
+                    <look:Ornament Role="power" Width="208" Height="208" />
                 </Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                     <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsRunning}" />
@@ -314,7 +320,7 @@
                         <TextBlock Classes="secondary" FontSize="13" Text="{ReflectionBinding Rewards.LevelText}" />
                         <TextBlock FontSize="15" FontWeight="SemiBold" Text="{ReflectionBinding Rewards.XP}" />
                         <Border Height="5" MinWidth="0" HorizontalAlignment="Stretch"
-                                CornerRadius="2.5" ClipToBounds="True" Background="#35303D">
+                                CornerRadius="2.5" ClipToBounds="True" Background="{DynamicResource TrackBrush}">
                             <ProgressBar Height="5" MinHeight="0" MinWidth="0" HorizontalAlignment="Stretch"
                                          Margin="0" Padding="0" BorderThickness="0" Background="Transparent"
                                          Maximum="100" Value="{ReflectionBinding Rewards.Percent,Mode=OneWay}"
@@ -348,7 +354,7 @@
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock Classes="subtitle" Text="{ReflectionBinding Rewards.NextName}" />
                                 <TextBlock Classes="caption" Text="{ReflectionBinding Rewards.NextHint}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{ReflectionBinding Rewards.NextHint}" />
-                                <ProgressBar Height="5" Maximum="100" Value="{ReflectionBinding Rewards.NextPercent,Mode=OneWay}" Foreground="{DynamicResource AccentLightBrush}" Background="#35303D" />
+                                <ProgressBar Height="5" Maximum="100" Value="{ReflectionBinding Rewards.NextPercent,Mode=OneWay}" Foreground="{DynamicResource AccentLightBrush}" Background="{DynamicResource TrackBrush}" />
                             </StackPanel>
                         </Grid>
                     </Button>
