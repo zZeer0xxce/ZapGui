@@ -69,6 +69,58 @@
             <Setter Property="Opacity" Value="0.45" />
         </Style>
 
+        <Style Selector="Slider.miniOpacity">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Background="Transparent" Margin="2,0">
+                        <Border Height="4" Margin="8,0" Background="{DynamicResource BorderHoverBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <Track Name="PART_Track" Orientation="Horizontal"
+                               Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                               Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <Track.DecreaseButton>
+                                <RepeatButton Name="PART_DecreaseButton" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate>
+                                            <Grid Background="Transparent">
+                                                <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                                                        Background="{DynamicResource AccentLightBrush}"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseButton>
+                            <Track.Thumb>
+                                <Thumb Width="18" Height="30">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Grid Background="Transparent">
+                                                <Border Name="Ring" Width="18" Height="18" CornerRadius="9" Background="{DynamicResource AccentMutedBrush}"/>
+                                                <Border Width="13" Height="13" CornerRadius="7" Background="{DynamicResource AccentLightBrush}"
+                                                        BorderThickness="2" BorderBrush="{DynamicResource SidebarBrush}"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseButton>
+                                <RepeatButton Name="PART_IncreaseButton" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate>
+                                            <Border Background="Transparent"/>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseButton>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Slider.miniOpacity:pointerover /template/ Thumb /template/ Border#Ring, Slider.miniOpacity:focus-visible /template/ Thumb /template/ Border#Ring">
+            <Setter Property="BoxShadow" Value="{DynamicResource VoidMarker}"/>
+        </Style>
         <Style Selector="Border.reward.show">
             <Style.Animations>
                 <Animation Duration="0:0:4">
@@ -86,9 +138,9 @@
 
     <Grid RowDefinitions="44,*">
         <controls:GalaxyLayer Grid.RowSpan="2" />
-        <controls:WindowTitleBar>
+        <controls:WindowTitleBar x:Name="Header">
             <controls:WindowTitleBar.Styles>
-                <Style Selector="Button">
+                <Style Selector="Button.window-control">
                     <Setter Property="CornerRadius" Value="8" />
                     <Setter Property="Transitions" Value="{x:Null}" />
                     <Setter Property="Template">
@@ -112,22 +164,22 @@
                         </ControlTemplate>
                     </Setter>
                 </Style>
-                <Style Selector="Button /template/ Border#CaptionTint">
+                <Style Selector="Button.window-control /template/ Border#CaptionTint">
                     <Setter Property="Background" Value="#414147" />
                     <Setter Property="Opacity" Value="0" />
                 </Style>
-                <Style Selector="Button:nth-last-child(1) /template/ Border#CaptionTint">
+                <Style Selector="Button.window-control:nth-last-child(1) /template/ Border#CaptionTint">
                     <Setter Property="Background" Value="#B83C55" />
                 </Style>
-                <Style Selector="Button:pointerover /template/ Border#CaptionTint, Button:focus-visible /template/ Border#CaptionTint">
+                <Style Selector="Button.window-control:pointerover /template/ Border#CaptionTint, Button.window-control:focus-visible /template/ Border#CaptionTint">
                     <Setter Property="Opacity" Value="1" />
                 </Style>
-                <Style Selector="Button:pressed /template/ Border#CaptionTint">
+                <Style Selector="Button.window-control:pressed /template/ Border#CaptionTint">
                     <Setter Property="Opacity" Value="0.62" />
                 </Style>
             </controls:WindowTitleBar.Styles>
         </controls:WindowTitleBar>
-        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,6,14,14"
+        <Grid x:Name="FullPanel" Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,6,14,14"
               IsEnabled="{ReflectionBinding !Home.BlockInput}">
             <controls:Sidebar IsEnabled="{ReflectionBinding !Home.TestingNow}" />
             <Grid Grid.Column="1" RowDefinitions="*,Auto" Margin="30,16,16,14">
@@ -184,13 +236,37 @@
                            Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             </Grid>
         </Grid>
+        <Grid x:Name="Mini" Grid.Row="1" IsVisible="False" Margin="16,0,16,10" RowDefinitions="*,Auto,Auto" RowSpacing="6"
+              DataContext="{Binding Home}" x:DataType="vm:HomeViewModel">
+            <Grid ColumnDefinitions="78,*" ColumnSpacing="14">
+                <Button Classes="secondary" Width="76" Height="76" CornerRadius="38" Padding="0"
+                        BorderBrush="{DynamicResource AccentLightBrush}" IsEnabled="{Binding CanToggle}" Command="{Binding TogglePower}" ToolTip.Tip="{Binding ActionName}">
+                    <LucideIcon Kind="Power" Size="32" Foreground="{DynamicResource AccentLightBrush}" />
+                </Button>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Classes="caption" Text="{Binding SelectedOption.Label, FallbackValue=—}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" IsVisible="{Binding Installation.ShowControls}" Text="{Binding Clock}" />
+                    <TextBlock FontSize="26" FontWeight="SemiBold" IsVisible="{Binding Installation.ObservationOnly}" Text="{Binding Installation.ProcessClock}" />
+                    <TextBlock Classes="accent" IsVisible="{Binding Installation.ShowControls}" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="accent" IsVisible="{Binding Installation.ObservationOnly}" Text="Внешний процесс" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+                <controls:SessionTimerButton Content="{Binding TimerLabel}" IsEnabled="{Binding IsRunning}" HorizontalAlignment="Stretch" />
+                <Button Grid.Column="1" Classes="secondary" Content="Перезапустить" Height="34" HorizontalAlignment="Stretch" IsEnabled="{Binding IsRunning}" Command="{Binding Restart}"/>
+            </Grid>
+            <Grid Grid.Row="2" ColumnDefinitions="*,118">
+                <CheckBox x:Name="PinBox" Classes="voidCheck" Content="Поверх окон" IsCheckedChanged="PinChanged"/>
+                <Slider Classes="miniOpacity" SmallChange="0.01" LargeChange="0.05" Grid.Column="1" x:Name="AlphaSlider" Minimum="0.55" Maximum="1" Value="1" ValueChanged="AlphaChanged" ToolTip.Tip="Непрозрачность"/>
+            </Grid>
+        </Grid>
         <controls:SnowLayer Grid.Row="1" x:Name="WinterSnow" IsVisible="False" />
         <Border Grid.Row="1" IsVisible="{ReflectionBinding Home.BlockInput}"
                 Background="#7F06060B" />
         <Grid Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-              Margin="0,0,26,24" DataContext="{ReflectionBinding Home.Toast}">
+              Margin="0,0,8,12" DataContext="{ReflectionBinding Home.Toast}">
             <Border x:DataType="vm:ToastViewModel" IsVisible="{Binding Visible}"
-                    Width="350" Padding="15,14" CornerRadius="16"
+                    Width="336" Padding="15,14" CornerRadius="16"
                     Background="{DynamicResource SurfaceBrush}"
                     BorderBrush="#594170" BorderThickness="1" BoxShadow="0 6 22 1 #76000000">
                 <Grid ColumnDefinitions="32,*,26" ColumnSpacing="10">

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:local="using:ZapGui.Desktop.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ZapGui.Desktop.Controls.WindowTitleBar"
              Height="44">
@@ -36,6 +37,64 @@
                     Margin="0,0,4,0"
                     Spacing="2">
 
+            <Button x:Name="InboxButton" Classes="window-control" ToolTip.Tip="Уведомления">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight" Opening="OnInboxOpening">
+                        <Flyout.FlyoutPresenterTheme>
+                            <ControlTheme TargetType="FlyoutPresenter">
+                                <Setter Property="Template">
+                                    <ControlTemplate>
+                                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                    </ControlTemplate>
+                                </Setter>
+                            </ControlTheme>
+                        </Flyout.FlyoutPresenterTheme>
+                        <Border Margin="6" Padding="14" Width="368" CornerRadius="18"
+                                Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource VoidBrush49365E}" BorderThickness="1">
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
+                                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="8">
+                                    <LucideIcon Kind="Bell" Size="18" Foreground="{DynamicResource AccentLightBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="Уведомления" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="2" Padding="7,2" VerticalAlignment="Center" CornerRadius="9" Background="{DynamicResource AccentMutedBrush}">
+                                        <TextBlock x:Name="InboxCount" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentLightBrush}"/>
+                                    </Border>
+                                    <Button x:Name="InboxClear" Grid.Column="4" Classes="secondary" Click="ClearInbox" Height="30" Padding="10,0" FontSize="12" Content="Очистить"/>
+                                </Grid>
+                                <TextBlock x:Name="InboxEmpty" Grid.Row="1" Margin="0,14" Text="Новых уведомлений нет"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                                <ScrollViewer Grid.Row="1" MaxHeight="338" HorizontalScrollBarVisibility="Disabled" x:Name="InboxScroll">
+                                    <ItemsControl x:Name="InboxItems" Margin="0,0,6,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="local:InboxEntry">
+                                                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="13" BorderThickness="1"
+                                                        BorderBrush="{DynamicResource BorderBrush}" Padding="12" Margin="0,0,0,7">
+                                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="7">
+                                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                                            <Grid Width="16" VerticalAlignment="Center">
+                                                                <LucideIcon Kind="Info" Size="15" IsVisible="{Binding !Warning}" Foreground="{DynamicResource AccentLightBrush}"/>
+                                                                <LucideIcon Kind="Shield" Size="15" IsVisible="{Binding Warning}" Foreground="{DynamicResource WarningBrush}"/>
+                                                            </Grid>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="13"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                            <TextBlock Grid.Column="2" Text="{Binding Stamp}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                        <TextBlock Grid.Row="1" Text="{Binding Detail}" TextWrapping="Wrap" FontSize="13" LineHeight="19"
+                                                                   IsVisible="{Binding HasDetail}" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Flyout>
+                </Button.Flyout>
+                <LucideIcon Kind="Bell" Size="16"/>
+            </Button>
+            <Button x:Name="MiniButton" Classes="window-control" Click="MiniClick" ToolTip.Tip="Мини-режим · Ctrl+M">
+                <TextBlock Text="↙" FontSize="18"/>
+            </Button>
             <Button Classes="window-control"
                     Click="Minimize_Click"
                     ToolTip.Tip="Свернуть">

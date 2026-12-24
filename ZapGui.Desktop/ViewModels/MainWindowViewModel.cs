@@ -57,6 +57,11 @@ public sealed class MainWindowViewModel : ViewModelBase
         home.OpenStatistics = Statistics.Open;
         home.Log = journal.Add;
         Testing = new TestingViewModel(Navigate, home);
+        Achievements.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Achievements.Showing) && Achievements.Showing)
+                Controls.Inbox.Record(Achievements.Headline, Achievements.Detail);
+        };
         Configurations = new ConfigurationsViewModel(Navigate, home);
         _current = Home;
         Home.IsActive = true;

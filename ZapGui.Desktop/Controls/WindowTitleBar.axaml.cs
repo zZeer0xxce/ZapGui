@@ -6,6 +6,31 @@ namespace ZapGui.Desktop.Controls;
 
 public partial class WindowTitleBar : UserControl
 {
+    internal void Compact(bool on)
+    {
+        MaximizeButton.IsVisible=InboxButton.IsVisible=!on;
+        MiniButton.Content=new TextBlock { Text=on?"↗":"↙",FontSize=18 };
+        ToolTip.SetTip(MiniButton,on?"Ctrl+M · ↗":"Ctrl+M · ↙");
+    }
+    private void MiniClick(object? s,RoutedEventArgs e) => (_window as Views.MainWindow)?.ToggleMini();
+    private void OnInboxOpening(object? sender, System.EventArgs e) => RefreshInbox();
+
+    private void RefreshInbox()
+    {
+        var items = System.Linq.Enumerable.ToArray(Inbox.Items);
+        InboxCount.Text = items.Length.ToString();
+        InboxClear.IsVisible = InboxScroll.IsVisible = items.Length > 0;
+        InboxEmpty.IsVisible = items.Length == 0;
+        InboxItems.ItemsSource = items;
+        InboxScroll.Offset = default;
+    }
+
+    private void ClearInbox(object? sender, RoutedEventArgs e)
+    {
+        Inbox.Clear();
+        RefreshInbox();
+    }
+
     private Window? _window;
 
     public WindowTitleBar()

@@ -82,7 +82,7 @@
                         <ItemsControl ItemsSource="{Binding Choices}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:TestChoice">
-                                    <CheckBox Content="{Binding Label}" IsChecked="{Binding Marked, Mode=TwoWay}" />
+                                    <CheckBox Classes="voidCheck" Content="{Binding Label}" IsChecked="{Binding Marked, Mode=TwoWay}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

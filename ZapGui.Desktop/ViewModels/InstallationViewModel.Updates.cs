@@ -107,7 +107,12 @@ public sealed partial class InstallationViewModel
         catch(OperationCanceledException) when (deadline.IsCancellationRequested) { _result="Операция заняла больше 2 минут."; }
         catch(OperationCanceledException) { _result="Истекло время ожидания сетевого запроса."; }
         catch(Exception e) { _result="Операция не завершена. "+e.Message; }
-        finally { _operation=null; UpdateUi(); }
+        finally
+        {
+            _operation=null;
+            UpdateUi();
+            if (_result.Length>0) Controls.Inbox.Record("ZapGui · Flowseal",_result);
+        }
     }
 
     private async Task Startup(CancellationToken token)
@@ -236,8 +241,23 @@ public sealed partial class InstallationViewModel
                 catch(Exception e) { errors.Add(name+" · "+e.Message); }
             }
             var filters=new ServiceOptions(build.Root,build.Version).Values;
-            var db=File.Exists(Path.Combine(DataFolder,"zapgui.db"))?"файл найден":"файл не найден";
-            return $"Zapret {build.Version} · {build.Engine}\nПроверено конфигураций без ошибок · {build.Names.Length-errors.Count}/{build.Names.Length}\n{snapshot.Status}\nGame Filter · {filters.Game}   IPSet · {filters.Ip}\nSQLite · {db}\n"+string.Join("\n",errors.Take(4));
+            var dbPath=Path.Combine(DataFolder,"zapgui.db");
+            string db;
+            try
+            {
+                using var connection=new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
+                {DataSource=dbPath,Mode=Microsoft.Data.Sqlite.SqliteOpenMode.ReadOnly,Pooling=false,DefaultTimeout=2}.ToString());
+                connection.Open();
+                using var command=connection.CreateCommand();
+                command.CommandText="PRAGMA quick_check(1)";
+                db=command.ExecuteScalar() as string=="ok" ? "проверка пройдена" :
+                    "нарушена целостность. Сохраните копию файла базы перед восстановлением.";
+            }
+            catch(Exception) { db="проверка недоступна. Проверьте доступ к файлу."; }
+            var passed=build.Names.Length-errors.Count;
+            if(errors.Count>0) errors.Insert(0,"Проверьте, что архив полностью распакован. Выберите папку с service.bat и bin.");
+            if(!snapshot.Free && !snapshot.Matched)errors.Insert(0,"Проверьте путь внешнего процесса перед запуском.");
+            return $"Zapret {build.Version} · {build.Engine}\nПроверено конфигураций без ошибок · {passed}/{build.Names.Length}\n{snapshot.Status}\nGame Filter · {filters.Game}   IPSet · {filters.Ip}\nSQLite · {db}\n"+string.Join("\n",errors.Take(4));
         },token);
     }
 }

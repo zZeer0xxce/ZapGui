@@ -37,6 +37,7 @@ public sealed class ToastViewModel : ViewModelBase
     internal void Show(string title, string detail, bool warning = false, bool success = false)
     {
         _timer.Stop();
+        Controls.Inbox.Record(title,detail,warning);
         Title = title;
         Detail = detail;
         Warning = warning;

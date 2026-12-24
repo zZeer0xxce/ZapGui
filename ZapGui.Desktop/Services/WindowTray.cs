@@ -282,6 +282,7 @@ internal sealed class WindowTray : IDisposable
     private void Open(SectionViewModel section)
     {
         Show();
+        if (_window is ZapGui.Desktop.Views.MainWindow main) main.Expand();
         if (!_home.IsBusy && section.Open.CanExecute(null)) section.Open.Execute(null);
     }
 
