@@ -54,6 +54,12 @@ internal sealed class WindowTray : IDisposable
             _home.PropertyChanged += HomeChanged;
             _settings.PropertyChanged += SettingsChanged;
             _settings.HideRequested = Hide;
+            _settings.CloseForSetup = () =>
+            {
+                if (_disposed || _exiting || _home.IsBusy || _home.IsRunning) return false;
+                Exit();
+                return true;
+            };
             _settings.TrayReady = true;
             Appearance.Changed += RefreshIcon;
             try { _automation = new Automation(window,this,home,main.InitialScan); }
@@ -364,6 +370,7 @@ internal sealed class WindowTray : IDisposable
         _home.PropertyChanged -= HomeChanged;
         _settings.PropertyChanged -= SettingsChanged;
         _settings.HideRequested = null;
+        _settings.CloseForSetup=null;
         _settings.TrayReady = false;
         _panel?.Close();
         _custom?.Dispose();

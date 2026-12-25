@@ -16,6 +16,7 @@ public partial class MainWindow
         AccentPalette.Load();
         StartAppearance(vm, home);
         InitCompact(vm);
+        InitializeGuide(vm);
         DesktopInstance.Listen(this, () =>
         {
             if (_windowTray != null) _windowTray.Show();

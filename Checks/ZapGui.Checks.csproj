@@ -17,6 +17,7 @@
     <Compile Include="../ZapGui.Desktop/Services/Look.cs" />
     <Compile Include="../ZapGui.Desktop/Services/Rewards.cs" />
     <Compile Include="../ZapGui.Desktop/ViewModels/AchievementsViewModel.cs" />
+    <Compile Include="../ZapGui.Desktop/ViewModels/AchievementsViewModel.Style.cs" />
     <Compile Include="../ZapGui.Desktop/Services/Activity.cs" />
     <Compile Include="../ZapGui.Desktop/ViewModels/StatisticsViewModel.cs" />
     <Compile Include="../ZapGui.Desktop/ViewModels/HomeViewModel.Storage.cs" />

@@ -30,7 +30,7 @@ internal static class ReleaseFeed
         return repo;
     }
 
-    private static async Task<byte[]> Get(string url, CancellationToken token)
+    private static async Task<byte[]> Get(string url, CancellationToken token,Action<long,long?>? progress=null)
     {
         var uri=new Uri(url);
         for (int i=0;i<4;i++)
@@ -39,13 +39,25 @@ internal static class ReleaseFeed
                 uri.Host is not ("api.github.com" or "github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com"))
                 throw new InvalidDataException("Неожиданный адрес загрузки.");
             using var request=new HttpRequestMessage(HttpMethod.Get,uri);
-            request.Headers.UserAgent.ParseAdd("ZapGui/1.2.0");
-            using var response=await Client.SendAsync(request,token);
+            request.Headers.UserAgent.ParseAdd("ZapGui/"+typeof(ReleaseFeed).Assembly.GetName().Version!.ToString(3));
+            using var response=await Client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);
             if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location)
             { uri=new Uri(uri,location); continue; }
             if ((int)response.StatusCode==404) throw new InvalidDataException("Публичный стабильный выпуск не найден.");
             response.EnsureSuccessStatusCode();
-            return await response.Content.ReadAsByteArrayAsync(token);
+            var length=response.Content.Headers.ContentLength;
+            if(length>Limit)throw new InvalidDataException("Слишком большой файл.");
+            await using var input=await response.Content.ReadAsStreamAsync(token);
+            using var output=new MemoryStream();
+            var buffer=new byte[65536];
+            int n;
+            while((n=await input.ReadAsync(buffer,token))>0)
+            {
+                if(output.Length+n>Limit)throw new InvalidDataException("Слишком большой файл.");
+                output.Write(buffer,0,n);
+                progress?.Invoke(output.Length,length);
+            }
+            return output.ToArray();
         }
         throw new InvalidDataException("Слишком много перенаправлений.");
     }
@@ -105,7 +117,7 @@ internal static class ReleaseFeed
         try
         {
             using var request=new HttpRequestMessage(HttpMethod.Get,$"https://github.com/{repo}/releases/latest");
-            request.Headers.UserAgent.ParseAdd("ZapGui/1.2.0");
+            request.Headers.UserAgent.ParseAdd("ZapGui/"+typeof(ReleaseFeed).Assembly.GetName().Version!.ToString(3));
             using var response=await Client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,second.Token);
             token.ThrowIfCancellationRequested();
             if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location)
@@ -141,7 +153,7 @@ internal static class ReleaseFeed
                     item.TryGetProperty("digest",out var digest) &&
                     string.Equals(digest.GetString(),"sha256:"+Digest,StringComparison.OrdinalIgnoreCase)) download=url;
         }
-        return new(version,notes.Length>440?notes[..440]+"…":notes,page,download);
+        return new(version,notes.Length>8000?notes[..8000]+"…":notes,page,download);
     }
 
     internal static void Verify(byte[] bytes)
@@ -183,9 +195,9 @@ internal static class ReleaseFeed
         }
     }
 
-    internal static async Task<byte[]> Download(string url,CancellationToken token)
+    internal static async Task<byte[]> Download(string url,CancellationToken token,Action<long,long?>? progress=null)
     {
-        var bytes=await Get(url,token);
+        var bytes=await Get(url,token,progress);
         Verify(bytes);
         return bytes;
     }

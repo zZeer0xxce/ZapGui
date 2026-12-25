@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../ZapGui.Deployment/Version.props"/>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>ZapGui-Setup</AssemblyName>
+    <RootNamespace>ZapGui.Installer</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>../ZapGui.Desktop/Assets/Icons/ZapGui.ico</ApplicationIcon>
+    <Product>ZapGui</Product>
+    <Authors>zZeer0xxce</Authors>
+    <DebugType>none</DebugType>
+    <PublishTrimmed>false</PublishTrimmed>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile Condition="'$(PublishSingleFile)'=='true'">true</EnableCompressionInSingleFile>
+    <Payload>$(MSBuildThisFileDirectory)../artifacts/ZapGui-v$(Version)-win-x64.zip</Payload>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.0.1"/>
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.1"/>
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.1"/>
+    <Compile Include="../ZapGui.Desktop/Services/BuildCatalog.cs;../ZapGui.Desktop/Services/AutomationSettings.cs;../ZapGui.Desktop/Services/ReleaseFeed.cs;../ZapGui.Desktop/Services/BuildFiles.cs"/>
+    <EmbeddedResource Include="$(Payload)" LogicalName="ZapGui.Payload" Condition="Exists('$(Payload)')"/>
+    <EmbeddedResource Include="$(Payload).sha256" LogicalName="ZapGui.Hash" Condition="Exists('$(Payload).sha256')"/>
+    <AvaloniaResource Include="../ZapGui.Desktop/Assets/Icons/ZapGui.ico" Link="Icon.ico"/>
+  </ItemGroup>
+  <Target Name="RequirePackage" BeforeTargets="PrepareForPublish" Condition="!Exists('$(Payload)') Or !Exists('$(Payload).sha256') Or '$(PublishSingleFile)'!='true'">
+    <Error Text="Используйте dotnet run --project ZapGui.Pack -c Release -- build"/>
+  </Target>
+</Project>

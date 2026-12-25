@@ -10,6 +10,24 @@ public partial class InstallationView : UserControl
 {
     public InstallationView() => InitializeComponent();
 
+    private void ShowApplicationFolder(object? sender,RoutedEventArgs e)
+    {
+        try
+        {
+            using var process=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                AppContext.BaseDirectory){UseShellExecute=true,Verb="open"});
+        }
+        catch(Exception ex)
+        {
+            if(DataContext is InstallationViewModel vm)vm.Report("Не удалось открыть папку. "+ex.Message);
+        }
+    }
+
+    private void ReplayGuide(object? sender,RoutedEventArgs e)
+    {
+        if(TopLevel.GetTopLevel(this) is MainWindow window)window.BeginGuide();
+    }
+
     private async void PickFolder(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not InstallationViewModel vm || !vm.CanEdit) return;

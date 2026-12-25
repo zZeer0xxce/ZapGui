@@ -200,7 +200,7 @@
                     </Border>
                     <look:Ornament Width="44" Height="44" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Classes="label" Text="{Binding Achievements.Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                        <TextBlock Classes="label" Text="{Binding Achievements.CompactName}" ToolTip.Tip="{Binding Achievements.CompactName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
                         <TextBlock Classes="label" Text="{Binding Achievements.SidebarText}" FontSize="12" />
                     </StackPanel>

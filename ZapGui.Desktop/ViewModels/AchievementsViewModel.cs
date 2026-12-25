@@ -53,7 +53,7 @@ public sealed partial class AchievementsViewModel : SectionViewModel
     public string NextName { get; private set; } = "Достижения";
     public string NextHint { get; private set; } = "Открыть коллекцию";
     public double NextPercent { get; private set; }
-    public string DraftName { get=>_name; set=>this.RaiseAndSetIfChanged(ref _name,value??""); }
+    public string DraftName { get=>_name; set{this.RaiseAndSetIfChanged(ref _name,value??"");Changed(nameof(PreviewName));} }
     public bool DraftVisible { get=>_visible; set=>this.RaiseAndSetIfChanged(ref _visible,value); }
     public string DraftAvatar => Symbols[_symbol] == "" ? "Авто" : Symbols[_symbol];
     public string DraftTitle => _titles[_title]=="" ? "Без титула" : _titles[_title];
@@ -76,6 +76,7 @@ public sealed partial class AchievementsViewModel : SectionViewModel
 
     internal AchievementsViewModel(Action<SectionViewModel> navigate) : base("Достижения","Профиль и коллекция",navigate)
     {
+        InitStyle();
         _popup.Tick += (_,_)=>HidePopup();
         Filter = ReactiveCommand.Create<string>(s=>{ _mode=s; RefreshList(); });
         Edit = ReactiveCommand.Create(BeginEdit);
@@ -111,6 +112,9 @@ public sealed partial class AchievementsViewModel : SectionViewModel
     private void BeginEdit()
     {
         if (!Ready) return;
+        _trimIndex=TrimIndex(_profile.Trim);
+        _pinIndex=PinIndex(_profile.Pin);
+        RefreshStyle();
         Editing=true;
         DraftName=Name;
         DraftVisible=Visible;
@@ -127,10 +131,12 @@ public sealed partial class AchievementsViewModel : SectionViewModel
         var name=DraftName.Trim();
         if (name.Length is 0 or > 24 || name.Any(char.IsControl))
         { MessageTo("Введи никнейм длиной от 1 до 24 символов."); return; }
-        var profile=new Identity(name,Symbols[_symbol],_titles[_title],DraftVisible);
+        if(!CanWear){MessageTo(PinHint);return;}
+        var profile=new Identity(name,Symbols[_symbol],_titles[_title],DraftVisible,Trims[_trimIndex].Id,Pins[_pinIndex].Id);
         try { _db.SaveIdentity(profile); }
         catch (Exception) { MessageTo("Не удалось сохранить профиль. Проверь доступ к базе."); return; }
         _profile=profile;
+        RefreshStyle();
         if (!Visible) HidePopup();
         Editing=false;
         IdentityChanged();
@@ -154,6 +160,7 @@ public sealed partial class AchievementsViewModel : SectionViewModel
         _pendingTest=false;
         bool newlyEarned = !HasWinterReward && data.Won.ContainsKey(WinterEvent.Id);
         _state=data;
+        RefreshStyle();
         if (newlyEarned) Changed(nameof(HasWinterReward));
         if (!Editing) MessageTo("");
         _all=data.Goals.Select(g=>

@@ -14,7 +14,8 @@ namespace ZapGui.Desktop.ViewModels;
 public sealed partial class InstallationViewModel
 {
     private const string AppRepository = "zZeer0xxce/ZapGui";
-    private sealed record Options(bool Flow, bool App,string Previous);
+    private sealed record Options(bool Flow, bool App,string Previous,long FlowTime=0,long AppTime=0,
+        string? FlowVersion=null,string? AppVersion=null,string? FlowNotice=null,string? AppNotice=null);
     private static readonly string DataFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ZapGui");
     private static readonly string OptionsFile=Path.Combine(DataFolder,"updates.json");
     private Options _prefs=new(false,false,"");
@@ -26,7 +27,7 @@ public sealed partial class InstallationViewModel
     public bool Updating=>_operation!=null;
     public bool HasBuildPage=>_flowRelease!=null;
     public string AppLinkLabel=>_appRelease==null?"Релизы ↗":"Выпуск ↗";
-    public bool HasZip=>_flowRelease?.Download!=null;
+    public bool HasZip=>_flowRelease?.Download!=null && NewFlow;
     public bool CanSwitchBuild=>!Updating && CanEdit && (!Connected || EngineFree);
     public bool HasRollback=>!string.IsNullOrEmpty(_prefs.Previous) && !string.Equals(Folder,_prefs.Previous,StringComparison.OrdinalIgnoreCase);
     public string PreviousFolder=>_prefs.Previous;
@@ -41,6 +42,39 @@ public sealed partial class InstallationViewModel
     public ICommand UndoBuild {get; private set;}=null!;
     public ICommand CancelUpdate {get; private set;}=null!;
     public ICommand Diagnose {get; private set;}=null!;
+    internal Func<bool>? CloseForSetup { get; set; }
+    public bool NewDesktop => _appRelease is {} app && Version.TryParse(app.Version,out var release) && release>Version.Parse(DesktopUpdate.Current);
+    public bool CanDownloadDesktop => NewDesktop && DesktopUpdate.Enabled;
+    public string UpdateHint => DesktopUpdate.Enabled
+        ? "После загрузки ZapGui проверит подпись и откроет мастер обновления. Сначала остановите сессию."
+        : "Предварительная сборка без ключа выпуска. Скачайте установщик со страницы релизов.";
+    private static string MaintenanceFile => Path.Combine(AppContext.BaseDirectory,"ZapGui-Setup.exe");
+    public bool ManagedInstall => File.Exists(MaintenanceFile) && File.Exists(Path.Combine(AppContext.BaseDirectory,".zapgui-install.json"));
+    public ICommand UpgradeApp {get; private set;}=null!;
+    public ICommand Maintenance {get; private set;}=null!;
+    private async Task Setup(bool update,CancellationToken token)
+    {
+        if(!CanEdit || CloseForSetup==null) throw new IOException("Остановите сессию, завершите тестирование и повторите.");
+        string file;
+        if(update)
+        {
+            if(!CanDownloadDesktop || _appRelease==null)return;
+            _result="Проверяем подпись выпуска…";
+            UpdateUi();
+            file=await DesktopUpdate.Download(_appRelease.Version,Track("ZapGui"),token);
+            EndTransfer();
+        }
+        else
+        {
+            if(!ManagedInstall)return;
+            file=MaintenanceFile;
+        }
+        token.ThrowIfCancellationRequested();
+        if(!CanEdit || CloseForSetup==null)throw new IOException("Завершите сессию и повторите.");
+        using var proc=Process.Start(new ProcessStartInfo(file){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(file)!})
+            ??throw new IOException("Не удалось открыть мастер.");
+        _result=CloseForSetup()?"Открываем мастер…":"Выйдите из ZapGui через трей для продолжения.";
+    }
     private void InitUpdates()
     {
         try
@@ -48,6 +82,8 @@ public sealed partial class InstallationViewModel
             if (File.Exists(OptionsFile)) _prefs=JsonSerializer.Deserialize<Options>(File.ReadAllText(OptionsFile))??_prefs;
         }
         catch (Exception) { _result="Не удалось прочитать updates.json."; }
+        UpgradeApp=ReactiveCommand.CreateFromTask(()=>RunUpdate(t=>Setup(true,t)));
+        Maintenance=ReactiveCommand.CreateFromTask(()=>RunUpdate(t=>Setup(false,t)));
         CheckFlow=ReactiveCommand.CreateFromTask(()=>RunUpdate(t=>Check(true,t)));
         CheckGui=ReactiveCommand.CreateFromTask(()=>RunUpdate(t=>Check(false,t)));
         OpenRelease=ReactiveCommand.Create<string>(which=>
@@ -88,7 +124,9 @@ public sealed partial class InstallationViewModel
 
     private void UpdateUi()
     {
-        foreach (var n in new[]{nameof(Updating),nameof(CanSwitchBuild),nameof(HasRollback),nameof(PreviousFolder),
+        foreach (var n in new[]{nameof(AppChecked),nameof(FlowChecked),nameof(LatestApp),nameof(LatestFlow),
+            nameof(LocalFlow),nameof(AppNotes),nameof(FlowNotes),nameof(ShowAppNotes),nameof(ShowFlowNotes),nameof(NewFlow),
+            nameof(NewDesktop),nameof(CanDownloadDesktop),nameof(Updating),nameof(CanSwitchBuild),nameof(HasRollback),nameof(PreviousFolder),
             nameof(HasBuildPage),nameof(AppLinkLabel),nameof(HasZip),nameof(FlowText),nameof(AppText),
             nameof(UpdateResult),nameof(HasResult),nameof(AutoFlow),nameof(AutoApp)}) this.RaisePropertyChanged(n);
     }
@@ -98,20 +136,21 @@ public sealed partial class InstallationViewModel
         if (Updating) return;
         using var cts=new CancellationTokenSource();
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
-        deadline.CancelAfter(TimeSpan.FromMinutes(2));
+        deadline.CancelAfter(TimeSpan.FromMinutes(10));
         _operation=cts;
         _result="Выполняется проверка…";
         UpdateUi();
         try { await action(deadline.Token); }
         catch(OperationCanceledException) when (cts.IsCancellationRequested) { _result="Операция отменена пользователем."; }
-        catch(OperationCanceledException) when (deadline.IsCancellationRequested) { _result="Операция заняла больше 2 минут."; }
+        catch(OperationCanceledException) when (deadline.IsCancellationRequested) { _result="Операция заняла больше 10 минут."; }
         catch(OperationCanceledException) { _result="Истекло время ожидания сетевого запроса."; }
         catch(Exception e) { _result="Операция не завершена. "+e.Message; }
         finally
         {
+            EndTransfer();
             _operation=null;
             UpdateUi();
-            if (_result.Length>0) Controls.Inbox.Record("ZapGui · Flowseal",_result);
+            if (_result.Length>0) Controls.Inbox.Record("ZapGui",_result);
         }
     }
 
@@ -149,25 +188,34 @@ public sealed partial class InstallationViewModel
             return;
         }
         token.ThrowIfCancellationRequested();
-        var current=flow?Catalog?.Version:"1.2.0";
-        var status=current==null?"Доступна сборка":Version.Parse(release.Version)>Version.Parse(current)?"Есть обновление":"Обновление не требуется";
-        var info=$"{status} · {repo} · {release.Version}\n{release.Notes}".TrimEnd();
+        var current=flow?Catalog?.Version:DesktopUpdate.Current;
+        var status=!Version.TryParse(current,out var local)?"Доступна сборка":Version.Parse(release.Version)>local?"Есть обновление":"Обновление не требуется";
+        var info=status;
         if (flow)
         {
             _flowRelease=release;
-            _flowText=info+(release.Download==null?"\nАвтозагрузка недоступна для этого выпуска.":"");
+            _flowText=info+(NewFlow && release.Download==null?" · Скачивание доступно на GitHub":"");
         }
-        else { _appRelease=release; _appText=info; }
+        else
+        {
+            _appRelease=release;
+            _appText=info;
+
+        }
         _result="";
+        Remember(flow,release);
     }
 
     private async Task Install(CancellationToken token)
     {
-        if (_flowRelease?.Download is not { } url || !CanEdit || Connected && !EngineFree) return;
+        if (!HasZip || _flowRelease?.Download is not { } url || !CanEdit || Connected && !EngineFree) return;
         var original=Catalog;
         _result="Загружаем ZIP и проверяем SHA-256…";
         UpdateUi();
-        var bytes=await ReleaseFeed.Download(url,token);
+        var bytes=await ReleaseFeed.Download(url,token,Track("Zapret"));
+        EndTransfer();
+        _result="Проверяем файлы и подключаем сборку…";
+        UpdateUi();
         var dest=Path.Combine(DataFolder,"builds",ReleaseFeed.Pinned+"-"+Guid.NewGuid().ToString("N"));
         var keep=false;
         try

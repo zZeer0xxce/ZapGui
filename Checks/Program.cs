@@ -282,6 +282,10 @@ try
     store.SaveLook(new Look());
     Check(store.ReadLook(4).Snow == null && store.ReadLook(4).Tone == 0,"season reset");
     Check(initial.Name=="Void" && initial.Visible,"default identity");
+    Check(initial.Trim=="" && initial.Pin=="","plain identity by default");
+    var styled=initial with { Trim="spark",Pin="moon" };
+    store.SaveIdentity(styled);
+    Check(new SessionLedger(location).ReadIdentity()==styled,"profile cosmetics survive restart");
     store.SaveIdentity(new Identity("D'Art","✦","",false));
     var fixture = new List<SessionRow>();
     Check(store.Award(fixture,false,now).Total==0,"no sample XP");

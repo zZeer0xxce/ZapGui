@@ -9,11 +9,17 @@ public partial class InstallationView
 {
     private void SettingsLoaded(object? sender, RoutedEventArgs e)
     {
-        var version = typeof(InstallationView).Assembly.GetName().Version;
-        VersionTitle.Text = version == null ? "ZapGui" : "ZapGui · " + version.ToString(3);
+        if(DataContext is InstallationViewModel { JumpToUpdates:true } vm){vm.JumpToUpdates=false;ShowSettingsPage(ReleaseTab);return;}
         ShowSettingsPage(DataContext is InstallationViewModel { Connected: true, ObservationOnly: true }
             ? DiagnosticTab : GeneralTab);
     }
+
+    private void OpenNews(object? sender,RoutedEventArgs e)
+    {
+        if(TopLevel.GetTopLevel(this) is MainWindow window)window.ShowNews();
+    }
+
+    internal void UpdatesPage()=>ShowSettingsPage(ReleaseTab);
 
     private void SelectSettingsTab(object? sender, RoutedEventArgs e)
     {

@@ -40,20 +40,24 @@
             <Setter Property="BorderThickness" Value="0" />
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="0,0,6,0">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="0" Margin="0,0,6,0">
         <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="title" Text="Настройки" VerticalAlignment="Center" />
             <Button Grid.Column="1" Classes="secondary" Content="Отменить операцию"
                     IsVisible="{Binding Updating}" Command="{Binding CancelUpdate}" />
         </Grid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="5">
+        <Grid Grid.Row="1" Margin="0,16,0,16" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="5">
             <Button x:Name="GeneralTab" Grid.Column="0" Classes="mode active" Height="40" Click="SelectSettingsTab" Content="Основные" />
             <Button x:Name="FilterTab" Grid.Column="1" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Фильтры" />
             <Button x:Name="ReleaseTab" Grid.Column="2" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Обновления" />
             <Button x:Name="StyleTab" Grid.Column="4" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Оформление" />
             <Button x:Name="DiagnosticTab" Grid.Column="3" Classes="mode" Height="40" Click="SelectSettingsTab" Content="Диагностика" />
         </Grid>
-        <ScrollViewer Grid.Row="2" x:Name="SettingsScroll" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Grid.Row="2" Margin="0,0,0,12" Spacing="6" IsVisible="{Binding Transferring}">
+            <TextBlock Classes="accent" Text="{Binding TransferLabel}" TextWrapping="Wrap"/>
+            <ProgressBar Height="6" Maximum="100" Value="{Binding TransferPercent,Mode=OneWay}" IsIndeterminate="{Binding UnknownLength}" Foreground="{DynamicResource AccentLightBrush}" Background="{DynamicResource BorderBrush}"/>
+        </StackPanel>
+        <ScrollViewer Grid.Row="3" x:Name="SettingsScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="16" Margin="0,0,10,16">
                 <StackPanel x:Name="AutomationPage" IsVisible="False" Spacing="14">
                     <Button Classes="secondary" Content="К основным настройкам" Click="SelectSettingsTab" />
@@ -73,6 +77,10 @@
                             <TextBlock Classes="secondary" Text="{Binding Message}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button HorizontalAlignment="Stretch" Classes="secondary" Content="Открыть папку приложения" Click="ShowApplicationFolder"/>
+                        <Button HorizontalAlignment="Stretch" Classes="secondary" Content="Пройти обучение" Click="ReplayGuide"/>
+                    </Grid>
                     <Button Classes="secondary" Content="Автоматизация, горячие клавиши и иконки" Click="SelectSettingsTab" x:Name="AutomationTab"
                             HorizontalAlignment="Stretch" IsVisible="{Binding TrayReady}" />
                     <Border Classes="card-large" Padding="18" IsVisible="{Binding TrayReady}">
@@ -186,35 +194,89 @@
                     </Border>
                 </StackPanel>
                 <StackPanel x:Name="ReleasePage" IsVisible="False" Spacing="16">
-                    <Border Classes="card-large">
+                    <Border Classes="card-large" Padding="20">
                         <StackPanel Spacing="12">
-                            <TextBlock Classes="heading" Text="Zapret · Flowseal" />
-                            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding FlowText}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding !Updating}">
-                                <Button Classes="secondary" Content="Проверить Zapret" Command="{Binding CheckFlow}" />
-                                <Button Classes="secondary" Content="Выпуск ↗" IsVisible="{Binding HasBuildPage}" Command="{Binding OpenRelease}" CommandParameter="flow" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border Background="{DynamicResource AccentMutedBrush}" CornerRadius="12" Width="40" Height="40">
+                                    <LucideIcon Kind="Zap" Size="21" Foreground="{DynamicResource AccentLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock Classes="heading" Text="ZapGui"/>
+                                    <TextBlock Classes="caption" Text="{Binding AppChecked}"/>
+                                </StackPanel>
+                                <Button Grid.Column="2" Classes="secondary" Content="Проверить" Command="{Binding CheckGui}" IsEnabled="{Binding !Updating}"/>
+                            </Grid>
+                            <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="12" Padding="16,12">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Classes="caption" Text="Текущая версия"/>
+                                        <TextBlock Classes="body" FontWeight="SemiBold" Text="{Binding LocalApp}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock Classes="caption" Text="Последний выпуск"/>
+                                        <TextBlock Classes="accent" Text="{Binding LatestApp}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="secondary" Text="{Binding AppText}" TextWrapping="Wrap"/>
+                            <ScrollViewer IsVisible="{Binding ShowAppNotes}" MaxHeight="144" HorizontalScrollBarVisibility="Disabled">
+                                <TextBlock Classes="body" Text="{Binding AppNotes}" Margin="0,0,14,0" TextWrapping="Wrap" LineHeight="20"/>
+                            </ScrollViewer>
+                            <StackPanel Spacing="10" IsEnabled="{Binding !Updating}">
+                                <Border IsVisible="{Binding NewDesktop}" Background="{DynamicResource AccentMutedBrush}" CornerRadius="12" Padding="14">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="body" Text="{Binding UpdateHint}" TextWrapping="Wrap"/>
+                                        <Button Classes="primary" Content="Обновить ZapGui" IsVisible="{Binding CanDownloadDesktop}" Command="{Binding UpgradeApp}"/>
+                                    </StackPanel>
+                                </Border>
+                                <WrapPanel>
+                                    <Button Classes="secondary" Margin="0,0,8,6" Click="OpenNews" Content="Что нового"/>
+                                    <Button Classes="secondary" Margin="0,0,8,6" Content="GitHub ↗" Command="{Binding OpenRelease}" CommandParameter="app"/>
+                                    <Button Classes="secondary" Margin="0,0,0,6" Content="Открыть мастер" ToolTip.Tip="ZapGui закроется и откроет мастер установки" IsVisible="{Binding ManagedInstall}" Command="{Binding Maintenance}"/>
+                                </WrapPanel>
+                                <CheckBox Classes="voidCheck" Content="Проверять ZapGui при запуске" IsChecked="{Binding AutoApp,Mode=TwoWay}"/>
                             </StackPanel>
-                            <StackPanel Spacing="8" IsVisible="{Binding HasZip}">
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="ZIP 2.0.0 будет проверен по SHA-256 и подключён из новой папки. Подпись автора не проверяется. Списки и фильтры остаются в прежней папке. Для установки остановите ядро." />
-                                <Button Classes="primary" Content="Скачать и подключить 2.0.0" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding FetchBuild}" />
-                            </StackPanel>
-                            <StackPanel Spacing="6" IsVisible="{Binding HasRollback}">
-                                <TextBlock Classes="caption" Text="{Binding PreviousFolder}" TextWrapping="Wrap" />
-                                <Button Classes="secondary" Content="Вернуть предыдущую папку" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding UndoBuild}" />
-                            </StackPanel>
-                            <CheckBox Classes="voidCheck" IsEnabled="{Binding !Updating}" Content="Проверять выпуски Flowseal при открытии ZapGui" IsChecked="{Binding AutoFlow, Mode=TwoWay}" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="card-large">
+                    <Border Classes="card-large" Padding="20">
                         <StackPanel Spacing="12">
-                            <TextBlock x:Name="VersionTitle" Classes="heading" Text="ZapGui" />
-                            <StackPanel Spacing="10" IsEnabled="{Binding !Updating}">
-                                <TextBlock Classes="secondary" Text="{Binding AppText}" TextWrapping="Wrap" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Classes="secondary" Content="Проверить ZapGui" Command="{Binding CheckGui}" />
-                                    <Button Classes="secondary" Content="{Binding AppLinkLabel}" Command="{Binding OpenRelease}" CommandParameter="app" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border Background="{DynamicResource AccentMutedBrush}" CornerRadius="12" Width="40" Height="40">
+                                    <LucideIcon Kind="Layers" Size="21" Foreground="{DynamicResource AccentLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock Classes="heading" Text="Zapret · Flowseal"/>
+                                    <TextBlock Classes="caption" Text="{Binding FlowChecked}"/>
                                 </StackPanel>
-                                <CheckBox Classes="voidCheck" Content="Проверять обновления ZapGui при открытии" IsChecked="{Binding AutoApp,Mode=TwoWay}" />
+                                <Button Grid.Column="2" Classes="secondary" Content="Проверить" Command="{Binding CheckFlow}" IsEnabled="{Binding !Updating}"/>
+                            </Grid>
+                            <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="12" Padding="16,12">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Classes="caption" Text="Текущая версия"/>
+                                        <TextBlock Classes="body" FontWeight="SemiBold" Text="{Binding LocalFlow}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock Classes="caption" Text="Последний выпуск"/>
+                                        <TextBlock Classes="accent" Text="{Binding LatestFlow}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="secondary" Text="{Binding FlowText}" TextWrapping="Wrap"/>
+                            <ScrollViewer IsVisible="{Binding ShowFlowNotes}" MaxHeight="144" HorizontalScrollBarVisibility="Disabled">
+                                <TextBlock Classes="body" Text="{Binding FlowNotes}" Margin="0,0,14,0" TextWrapping="Wrap" LineHeight="20"/>
+                            </ScrollViewer>
+                            <StackPanel Spacing="10" IsEnabled="{Binding !Updating}">
+                                <StackPanel IsVisible="{Binding HasZip}" Spacing="8">
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="Архив будет проверен по SHA-256. Списки и фильтры останутся в прежней папке. Остановите сессию перед подключением."/>
+                                    <Button Classes="primary" Content="Скачать и подключить" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding FetchBuild}"/>
+                                </StackPanel>
+                                <Button Classes="secondary" Content="Выпуск на GitHub ↗" Command="{Binding OpenRelease}" CommandParameter="flow" IsVisible="{Binding HasBuildPage}"/>
+                                <StackPanel Spacing="6" IsVisible="{Binding HasRollback}">
+                                    <TextBlock Classes="caption" Text="{Binding PreviousFolder}" TextWrapping="Wrap"/>
+                                    <Button Classes="secondary" Content="Вернуть предыдущую папку" IsEnabled="{Binding CanSwitchBuild}" Command="{Binding UndoBuild}"/>
+                                </StackPanel>
+                                <CheckBox Classes="voidCheck" Content="Проверять Zapret при запуске" IsChecked="{Binding AutoFlow, Mode=TwoWay}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>

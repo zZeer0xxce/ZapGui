@@ -179,7 +179,9 @@
                 </Style>
             </controls:WindowTitleBar.Styles>
         </controls:WindowTitleBar>
-        <Grid x:Name="FullPanel" Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,6,14,14"
+        <Grid Grid.Row="1" IsEnabled="{Binding !IsVisible, ElementName=NewsOverlay}">
+        <Grid IsEnabled="{Binding !IsVisible, ElementName=TourOverlay}">
+        <Grid x:Name="FullPanel" ColumnDefinitions="Auto,*" Margin="14,6,14,14"
               IsEnabled="{ReflectionBinding !Home.BlockInput}">
             <controls:Sidebar IsEnabled="{ReflectionBinding !Home.TestingNow}" />
             <Grid Grid.Column="1" RowDefinitions="*,Auto" Margin="30,16,16,14">
@@ -235,6 +237,8 @@
                            Text="Не удалось сохранить ширину панели для следующего запуска."
                            Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             </Grid>
+        </Grid>
+        </Grid>
         </Grid>
         <Grid x:Name="Mini" Grid.Row="1" IsVisible="False" Margin="16,0,16,10" RowDefinitions="*,Auto,Auto" RowSpacing="6"
               DataContext="{Binding Home}" x:DataType="vm:HomeViewModel">
@@ -308,5 +312,79 @@
                 </StackPanel>
             </StackPanel>
         </Border>
+        <Grid x:Name="TourOverlay" Grid.Row="1" Background="#3806060D" IsVisible="False"
+              KeyboardNavigation.TabNavigation="Cycle">
+            <Border x:Name="TourCard" VerticalAlignment="Center" HorizontalAlignment="Center" Width="528"
+                    Background="{DynamicResource SurfaceBrush}" CornerRadius="21" Margin="24" Padding="24,21"
+                    BorderBrush="{DynamicResource VoidBrush64C084FC}" BorderThickness="1" BoxShadow="0 8 34 1 #64000000">
+                <StackPanel Spacing="15">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="13">
+                        <Border Width="44" Height="44" CornerRadius="14" Background="{DynamicResource AccentMutedBrush}">
+                            <LucideIcon x:Name="TourIcon" Kind="Zap" Foreground="{DynamicResource AccentLightBrush}"
+                                        Size="23" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                            <TextBlock x:Name="TourStep" Foreground="{DynamicResource AccentLightBrush}" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TourTitle" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="ghost" Click="SkipGuide" Content="Пропустить" Padding="8,4" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBlock x:Name="TourDescription" Classes="body" FontSize="15" LineHeight="22" TextWrapping="Wrap"/>
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                        <StackPanel x:Name="TourDots" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"/>
+                        <Button x:Name="TourBack" Grid.Column="1" Classes="secondary" Content="Назад" Click="PreviousGuide"/>
+                        <Button x:Name="TourNext" Grid.Column="2" Classes="primary" Click="NextGuide"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Grid x:Name="NewsOverlay" Grid.Row="1" IsVisible="False" Background="#85060912" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Width="586" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" CornerRadius="22" Padding="24"
+                    BorderBrush="{DynamicResource VoidBrush64C084FC}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" BoxShadow="0 8 34 1 #64000000">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="accent" Text="ОБНОВЛЕНИЕ" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock x:Name="NewsTitle" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                        <Border CornerRadius="14" Background="{DynamicResource SurfaceHoverBrush}" Padding="14">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border Background="{DynamicResource AccentMutedBrush}" Width="38" Height="38" CornerRadius="12" VerticalAlignment="Center">
+                                    <LucideIcon Kind="RefreshCw" Size="20" Foreground="{DynamicResource AccentLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Classes="body" FontWeight="SemiBold" Text="Центр обновлений"/>
+                                    <TextBlock Classes="secondary" FontSize="13" TextWrapping="Wrap" Text="Сравнивайте версии ZapGui и Zapret, читайте описание выпуска и следите за загрузкой."/>
+                                </StackPanel>
+                                <Button Grid.Column="2" x:Name="NewsUpdates" Classes="secondary" Click="NewsAction" Content="Открыть" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <Border CornerRadius="14" Background="{DynamicResource SurfaceHoverBrush}" Padding="14">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border Background="{DynamicResource AccentMutedBrush}" Width="38" Height="38" CornerRadius="12" VerticalAlignment="Center">
+                                    <LucideIcon Kind="Trophy" Size="20" Foreground="{DynamicResource AccentLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Classes="body" FontWeight="SemiBold" Text="Украшения и значки"/>
+                                    <TextBlock Classes="secondary" FontSize="13" TextWrapping="Wrap" Text="Примерьте оформление никнейма. Открытые достижения уже дают новые значки."/>
+                                </StackPanel>
+                                <Button Grid.Column="2" x:Name="NewsProfile" Classes="secondary" Click="NewsAction" Content="Открыть" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <Border CornerRadius="14" Background="{DynamicResource SurfaceHoverBrush}" Padding="14">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border Background="{DynamicResource AccentMutedBrush}" Width="38" Height="38" CornerRadius="12" VerticalAlignment="Center">
+                                    <LucideIcon Kind="Shield" Size="20" Foreground="{DynamicResource AccentLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Classes="body" FontWeight="SemiBold" Text="Установка и восстановление"/>
+                                    <TextBlock Classes="secondary" FontSize="13" TextWrapping="Wrap" Text="В установленной версии мастер поможет восстановить файлы и вернуться к резервной версии, если она есть."/>
+                                </StackPanel>
+                                
+                            </Grid>
+                        </Border>
+                        <Button x:Name="NewsClose" Classes="primary" Click="NewsAction" Content="Продолжить" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

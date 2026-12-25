@@ -11,6 +11,8 @@ public sealed class MainWindowViewModel : ViewModelBase
     private SectionViewModel _current;
 
     internal System.Threading.Tasks.Task InitialScan { get; }
+    internal bool HadProfile { get; } = System.IO.File.Exists(System.IO.Path.Combine(
+        System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),"ZapGui","zapgui.db"));
     public string Title => "ZapGui";
     public SectionViewModel Home { get; }
     public SectionViewModel Configurations { get; }
@@ -56,6 +58,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         Statistics = new StatisticsViewModel(Navigate, home);
         home.OpenStatistics = Statistics.Open;
         home.Log = journal.Add;
+        installation.ReleaseToast=home.Toast;
         Testing = new TestingViewModel(Navigate, home);
         Achievements.PropertyChanged += (_, e) =>
         {

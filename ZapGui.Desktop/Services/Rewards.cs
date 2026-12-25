@@ -12,7 +12,7 @@ internal static class WinterEvent
         TimeZoneInfo.ConvertTime(now, zone) is { Year: 2027, Month: 1, Day: 1, Hour: < 12 };
 }
 
-internal sealed record Identity(string Name, string Avatar, string Badge, bool Visible);
+internal sealed record Identity(string Name, string Avatar, string Badge, bool Visible,string Trim="",string Pin="");
 internal sealed record Goal(string Id, string Name, string Hint, int Tier, long Value, long Target, bool Secret = false)
 {
     internal int Points => Id == WinterEvent.Id ? 2027 : Tier switch { 0=>25, 1=>50, 2=>100, 3=>250, 4=>500, _=>1000 };
@@ -137,26 +137,37 @@ internal sealed partial class SessionLedger
               id INTEGER PRIMARY KEY CHECK(id=1), nickname TEXT NOT NULL, avatar TEXT NOT NULL,
               badge TEXT NOT NULL, visible INTEGER NOT NULL, regular_xp INTEGER NOT NULL DEFAULT 0);
             INSERT OR IGNORE INTO local_profile(id,nickname,avatar,badge,visible) VALUES(1,'Void','','',1);
+            CREATE TABLE IF NOT EXISTS profile_style(
+              id INTEGER PRIMARY KEY CHECK(id=1), trim_id TEXT NOT NULL, pin_id TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS earned_rewards(
               code TEXT PRIMARY KEY NOT NULL, earned_utc INTEGER NOT NULL, points INTEGER NOT NULL CHECK(points>0));
             """;
         cmd.ExecuteNonQuery();
-        cmd.CommandText = "SELECT nickname,avatar,badge,visible FROM local_profile WHERE id=1";
+        cmd.CommandText = "SELECT nickname,avatar,badge,visible,COALESCE(trim_id,''),COALESCE(pin_id,'') FROM local_profile LEFT JOIN profile_style USING(id) WHERE id=1";
         using var r = cmd.ExecuteReader();
         r.Read();
-        return new Identity(r.GetString(0),r.GetString(1),r.GetString(2),r.GetBoolean(3));
+        return new Identity(r.GetString(0),r.GetString(1),r.GetString(2),r.GetBoolean(3),r.GetString(4),r.GetString(5));
     }
 
     internal void SaveIdentity(Identity profile)
     {
         using var disk = _memory == null ? Open() : null;
-        using var cmd = (_memory ?? disk!).CreateCommand();
+        var db=_memory ?? disk!;
+        using var transaction=db.BeginTransaction();
+        using var cmd=db.CreateCommand();
+        cmd.Transaction=transaction;
         cmd.CommandText = "UPDATE local_profile SET nickname=$name,avatar=$avatar,badge=$badge,visible=$show WHERE id=1";
         cmd.Parameters.AddWithValue("$name",profile.Name);
         cmd.Parameters.AddWithValue("$avatar",profile.Avatar);
         cmd.Parameters.AddWithValue("$badge",profile.Badge);
         cmd.Parameters.AddWithValue("$show",profile.Visible?1:0);
         cmd.ExecuteNonQuery();
+        cmd.CommandText="INSERT OR REPLACE INTO profile_style(id,trim_id,pin_id) VALUES(1,$trim,$pin)";
+        cmd.Parameters.Clear();
+        cmd.Parameters.AddWithValue("$trim",profile.Trim);
+        cmd.Parameters.AddWithValue("$pin",profile.Pin);
+        cmd.ExecuteNonQuery();
+        transaction.Commit();
     }
 
     internal AwardState Award(List<SessionRow> rows, bool tested, DateTimeOffset now, bool windowOpen = false)

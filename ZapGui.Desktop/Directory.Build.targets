@@ -3,12 +3,7 @@
     <ZapGuiParentTargets>$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)..'))</ZapGuiParentTargets>
   </PropertyGroup>
   <Import Project="$(ZapGuiParentTargets)" Condition="'$(ZapGuiParentTargets)' != ''" />
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'ZapGui.Desktop'">
-    <Version>1.3.0</Version>
-    <AssemblyVersion>$(Version).0</AssemblyVersion>
-    <FileVersion>$(Version).0</FileVersion>
-    <InformationalVersion>$(Version)</InformationalVersion>
-  </PropertyGroup>
+  <Import Project="../ZapGui.Deployment/Version.props" Condition="'$(MSBuildProjectName)' == 'ZapGui.Desktop'" />
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'ZapGui.Desktop'">
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />

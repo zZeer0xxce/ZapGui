@@ -45,6 +45,7 @@ public partial class MainWindow
     }
     internal void ToggleMini()
     {
+        if(TourOverlay.IsVisible || NewsOverlay.IsVisible)return;
         if(Mini.IsVisible){ Expand(); return; }
         if(DataContext is not MainWindowViewModel { Home:HomeViewModel h } || h.IsBusy) return;
         var p=WorkspacePrefs.Current;

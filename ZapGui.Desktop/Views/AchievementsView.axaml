@@ -78,7 +78,12 @@
                         </Border>
                         <look:Ornament Width="92" Height="92" Margin="-10" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-                            <TextBlock Classes="heading" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Background="{DynamicResource AccentMutedBrush}" CornerRadius="8" Margin="0,0,8,0" Width="30" Height="30" IsVisible="{Binding HasPin}" ToolTip.Tip="{Binding PinName}">
+                                    <TextBlock Text="{Binding PinGlyph}" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentLightBrush}"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="heading" Text="{Binding StyledName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StyledName}"/>
+                            </Grid>
                             <TextBlock Foreground="{DynamicResource AccentLightBrush}" Text="{Binding Badge}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
@@ -128,10 +133,35 @@
                                 </Grid>
                             </StackPanel>
                         </Grid>
+                        <Border Background="{DynamicResource AccentMutedBrush}" CornerRadius="12" Padding="16,12">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="caption" Text="Предпросмотр"/>
+                                <TextBlock Classes="heading" Text="{Binding PreviewName}" TextWrapping="Wrap"/>
+                                <TextBlock Classes="body" IsVisible="{Binding !CanWear}" Text="{Binding PinHint}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Classes="caption" Text="Украшение"/>
+                                <Grid ColumnDefinitions="40,*,40">
+                                    <Button Classes="mode" Command="{Binding ChangeTrim}" CommandParameter="back" Content="‹" AutomationProperties.Name="Украшение назад"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding TrimLabel}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <Button Grid.Column="2" Classes="mode" Command="{Binding ChangeTrim}" CommandParameter="next" Content="›" AutomationProperties.Name="Украшение вперёд"/>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Classes="caption" Text="Значок"/>
+                                <Grid ColumnDefinitions="40,*,40">
+                                    <Button Classes="mode" Command="{Binding ChangePin}" CommandParameter="back" Content="‹" AutomationProperties.Name="Значок назад"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding PinLabel}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <Button Grid.Column="2" Classes="mode" Command="{Binding ChangePin}" CommandParameter="next" Content="›" AutomationProperties.Name="Значок вперёд"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
                         <CheckBox Classes="voidCheck" Content="Показывать уровень, ближайшую цель и уведомления о наградах" IsChecked="{Binding DraftVisible,Mode=TwoWay}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
                             <Button Classes="secondary" Command="{Binding Cancel}" Content="Отмена" />
-                            <Button Classes="primary" Command="{Binding Save}" Content="Сохранить" />
+                            <Button Classes="primary" Command="{Binding Save}" IsEnabled="{Binding CanWear}" Content="Сохранить" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

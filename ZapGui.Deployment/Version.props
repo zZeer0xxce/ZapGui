@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)update-public.pem')">
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)update-public.pem" LogicalName="ZapGui.PublicKey"/>
+  </ItemGroup>
+</Project>

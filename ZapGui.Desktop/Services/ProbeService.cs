@@ -21,7 +21,7 @@ internal static class ProbeService
         using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false };
         using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(5) };
         using var request = new HttpRequestMessage(HttpMethod.Get, "https://" + host + "/");
-        request.Headers.UserAgent.ParseAdd("ZapGui/1.2.0");
+        request.Headers.UserAgent.ParseAdd("ZapGui/"+typeof(ProbeService).Assembly.GetName().Version!.ToString(3));
         var watch = Stopwatch.StartNew();
         try
         {

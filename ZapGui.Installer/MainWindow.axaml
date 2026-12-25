@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ x:Class="ZapGui.Installer.MainWindow" Width="760" Height="532" CanResize="False" WindowDecorations="None"
+ WindowStartupLocation="CenterScreen" Background="Transparent" TransparencyLevelHint="Transparent" Foreground="#F6F4FC" Title="Установка ZapGui" Icon="/Icon.ico" FontSize="14">
+ <Window.Styles>
+  <Style Selector="TextBlock.sub"><Setter Property="Foreground" Value="#ABA7BC"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="21"/></Style>
+  <Style Selector="TextBlock.h"><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="26"/></Style>
+  <Style Selector="Button">
+   <Setter Property="Height" Value="40"/><Setter Property="Background" Value="#1C1B25"/><Setter Property="Foreground" Value="#EEEAF8"/>
+   <Setter Property="Padding" Value="17,0"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><ControlTemplate>
+    <Border Name="Surface" Background="{TemplateBinding Background}" CornerRadius="11" Padding="{TemplateBinding Padding}">
+     <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+   </ControlTemplate></Setter>
+  </Style>
+  <Style Selector="Button.primary"><Setter Property="Background" Value="#C28AFF"/><Setter Property="Foreground" Value="#140D21"/></Style>
+  <Style Selector="Button.danger"><Setter Property="Foreground" Value="#FF98A7"/></Style>
+  <Style Selector="Button:pointerover /template/ Border#Surface"><Setter Property="Opacity" Value="0.8"/></Style>
+  <Style Selector="Button:pressed /template/ Border#Surface"><Setter Property="Opacity" Value="0.62"/></Style>
+  <Style Selector="CheckBox">
+   <Setter Property="Template"><ControlTemplate>
+    <StackPanel Orientation="Horizontal" Spacing="11" Background="Transparent">
+     <Border Name="Box" Width="20" Height="20" CornerRadius="6" Background="#110F19" BorderBrush="#5F586E" BorderThickness="1">
+      <Path Name="Tick" IsVisible="False" Data="M3,9 L7,13 L15,5" Width="18" Height="18" Stroke="#1B102E" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Content}"/>
+    </StackPanel>
+   </ControlTemplate></Setter>
+  </Style>
+  <Style Selector="CheckBox:checked /template/ Border#Box"><Setter Property="Background" Value="#BF85FC"/><Setter Property="BorderBrush" Value="#BF85FC"/></Style>
+  <Style Selector="CheckBox:checked /template/ Path#Tick"><Setter Property="IsVisible" Value="True"/></Style>
+  <Style Selector="CheckBox:pointerover /template/ Border#Box"><Setter Property="BorderBrush" Value="White"/></Style>
+ </Window.Styles>
+ <Border Background="#0D0C12" CornerRadius="13" BorderBrush="#393346" BorderThickness="1" ClipToBounds="True">
+ <Grid ColumnDefinitions="226,*">
+  <Border>
+   <Border.Background><LinearGradientBrush StartPoint="10%,0%" EndPoint="95%,100%"><GradientStop Color="#1C1630" Offset="0"/><GradientStop Color="#301D4A" Offset="0.46"/><GradientStop Color="#12101D" Offset="1"/></LinearGradientBrush></Border.Background>
+   <Grid ClipToBounds="True">
+    <Canvas IsHitTestVisible="False">
+     <Ellipse Width="326" Height="326" Canvas.Left="-50" Canvas.Top="14">
+      <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#906443DA" Offset="0"/><GradientStop Color="#00753EE8" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+     </Ellipse>
+     <Ellipse Width="174" Height="174" Canvas.Left="26" Canvas.Top="90" StrokeThickness="1" Stroke="#447E5DB7"/>
+     <Ellipse Width="134" Height="134" Canvas.Left="46" Canvas.Top="110" StrokeThickness="1" Stroke="#AA9971DF"/>
+     <Ellipse Width="298" Height="94" Canvas.Left="-36" Canvas.Top="130" RenderTransform="rotate(-32deg)" StrokeThickness="1" Stroke="#996B50AC"/>
+     <Ellipse Width="104" Height="104" Canvas.Left="61" Canvas.Top="125" Fill="#241737" Stroke="#D5B4FF" StrokeThickness="1.5"/>
+     <Path Canvas.Left="90" Canvas.Top="147" Data="M26 2 Q29 -1 32 2 L32 21 L43 21 Q48 21 45 26 L18 58 Q14 62 13 57 L13 38 L3 38 Q-2 38 1 33 Z" Stroke="#E4CCFF" StrokeThickness="3" Fill="#533186"/>
+     <Path Fill="#D8BCFF" Data="M42 84 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z M176 242 l2 7 7 2 -7 2 -2 7 -2 -7 -7 -2 7 -2 Z M182 64 l1 4 4 1 -4 1 -1 4 -1 -4 -4 -1 4 -1Z"/>
+     <Ellipse Width="7" Height="7" Fill="#DCBDFF" Canvas.Left="179" Canvas.Top="121"/>
+     <Ellipse Width="5" Height="5" Fill="#B195F7" Canvas.Left="54" Canvas.Top="240"/>
+    </Canvas>
+    <TextBlock Text="ZapGui" Margin="26,20" FontSize="19" FontWeight="Bold"/>
+    <StackPanel VerticalAlignment="Bottom" Margin="26,0,18,45" Spacing="17">
+     <TextBlock Name="Step1"/><TextBlock Name="Step2"/><TextBlock Name="Step3"/><TextBlock Name="Step4"/>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <Grid Grid.Column="1" Margin="34,58,34,28" RowDefinitions="Auto,*,Auto,Auto">
+   <TextBlock Name="VersionLabel" Foreground="#C799FF" FontWeight="SemiBold" FontSize="13"/>
+   <Grid Grid.Row="1" Margin="0,14,0,0">
+    <StackPanel Name="Options" Spacing="13">
+     <TextBlock Name="Heading" Classes="h" Text="Установка ZapGui"/>
+     <TextBlock Name="Intro" Classes="sub" Text="Приложение установится для вашей учётной записи Windows. Все необходимые компоненты уже в пакете."/>
+     <Border Background="#191821" CornerRadius="13" Padding="14,12">
+      <Grid ColumnDefinitions="*,Auto">
+       <StackPanel VerticalAlignment="Center" Spacing="4" Margin="0,0,8,0">
+        <TextBlock Text="Папка приложения" FontSize="12" Foreground="#ADA6BE"/>
+        <TextBlock Name="Location" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+       <Button Name="Browse" Grid.Column="1" Click="PickApp" Content="Изменить"/>
+      </Grid>
+     </Border>
+     <CheckBox Name="Desk" Content="Создать ярлык на рабочем столе" IsChecked="True"/>
+     <CheckBox Name="MenuLink" Content="Добавить в меню «Пуск»" IsChecked="True"/>
+     <CheckBox Name="Startup" Content="Запускать при входе в Windows"/>
+    </StackPanel>
+    <StackPanel Name="Core" IsVisible="False" Spacing="18">
+     <TextBlock Classes="h" Text="Подключение Zapret"/>
+     <TextBlock Classes="sub" Text="Этот шаг можно пропустить. Если вы уже выбрали сборку в ZapGui, текущая настройка сохранится."/>
+     <Border Background="#191821" Padding="16" CornerRadius="14">
+      <StackPanel Spacing="14">
+       <TextBlock Name="CoreInfo" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Text="Оставить текущие настройки"/>
+       <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Click="PickCore" Content="Выбрать папку"/>
+        <Button Click="DownloadCore" Content="Скачать с GitHub"/>
+        <Button Click="SkipCore" Content="Сбросить"/>
+       </StackPanel>
+      </StackPanel>
+     </Border>
+     <TextBlock Name="AboutCore" Classes="sub"/>
+    </StackPanel>
+    <StackPanel Name="Message" IsVisible="False" Spacing="22" VerticalAlignment="Center">
+     <TextBlock Classes="h" Name="TitleText" TextWrapping="Wrap"/>
+     <TextBlock Name="Detail" Classes="sub"/>
+     <StackPanel Name="Meter" Spacing="10">
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Name="TaskLabel"/><TextBlock Grid.Column="1" Name="Percent" Foreground="#CFA2FF"/></Grid>
+      <Border CornerRadius="5" Background="#2A2538" Height="8"><Border HorizontalAlignment="Left" Name="Fill" CornerRadius="5" Background="#C28AFF"/></Border>
+     </StackPanel>
+     <Grid ColumnDefinitions="*,Auto">
+      <CheckBox Name="OpenApp" VerticalAlignment="Center" IsChecked="True" Content="Запустить ZapGui"/>
+      <Button Name="OpenFolder" Grid.Column="1" Click="OpenInstalledFolder" Content="Открыть папку установки"/>
+     </Grid>
+    </StackPanel>
+   </Grid>
+   <TextBlock Grid.Row="2" Margin="0,4,0,10" Name="Error" Foreground="#FFA1AE" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" FontSize="13"/>
+   <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto,Auto">
+    <Button Name="Delete" Classes="danger" Click="AskRemove" IsVisible="False" Content="Удалить"/>
+    <Button Grid.Column="1" Name="Undo" HorizontalAlignment="Left" Margin="8,0" Click="AskRollback" IsVisible="False" Content="Откат"/>
+    <Button Grid.Column="2" Name="Back" Margin="0,0,9,0" Click="GoBack" Content="Отмена"/>
+    <Button Grid.Column="3" Name="Next" Classes="primary" Click="Continue" Content="Далее  →"/>
+   </Grid>
+  </Grid>
+  <Border Grid.ColumnSpan="2" VerticalAlignment="Top" Height="48" Background="Transparent" PointerPressed="Drag"/>
+  <Button Grid.Column="1" Name="ExitButton" Margin="7" Height="32" Background="Transparent" HorizontalAlignment="Right" VerticalAlignment="Top" Content="✕" Click="Exit"/>
+ </Grid>
+ </Border>
+</Window>
